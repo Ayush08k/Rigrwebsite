@@ -7,7 +7,6 @@ import {
   INITIAL_MACHINES,
   Owner,
   Machine,
-  INITIAL_PARKING_LOCATIONS
 } from "@/lib/mockStore";
 import {
   ShieldCheck,
@@ -41,17 +40,29 @@ import {
   Search,
   Filter,
   Check,
-  X
+  X,
+  Send,
+  Download,
+  BookOpen,
+  Package,
+  FileQuestion,
+  MessageSquare,
+  Award,
+  TrendingUp,
+  Tag
 } from "lucide-react";
 
 export default function AdminPage() {
-  // Navigation tabs: 'operations' (real dashboard) | 'features' (the 22 interactive features) | 'kyc' | 'machines' | 'inquiries' | 'moderation'
-  const [activeTab, setActiveTab] = useState<"operations" | "features" | "kyc" | "machines" | "inquiries" | "moderation">("operations");
+  // Navigation tabs: 'operations' | 'features' | 'machines' | 'inquiries' | 'kyc'
+  const [activeTab, setActiveTab] = useState<"operations" | "features" | "machines" | "inquiries" | "kyc">("features");
+
+  // Filter inside the features section
+  const [selectedFeatureTab, setSelectedFeatureTab] = useState<string>("all");
 
   const [owners, setOwners] = useState<Owner[]>(INITIAL_OWNERS);
   const [machines, setMachines] = useState<Machine[]>(INITIAL_MACHINES);
 
-  // Modal State for adding new machine / vehicle
+  // Modal State for adding new machine / vehicle (Feature 1)
   const [isAddMachineOpen, setIsAddMachineOpen] = useState(false);
   const [newEquipmentType, setNewEquipmentType] = useState("Excavator");
   const [newMakeModel, setNewMakeModel] = useState("");
@@ -59,17 +70,6 @@ export default function AdminPage() {
   const [newLocation, setNewLocation] = useState("");
   const [newMonthlyRate, setNewMonthlyRate] = useState("180000");
   const [newYear, setNewYear] = useState("2023");
-
-  // Interactive feature modal / drawer
-  const [selectedFeature, setSelectedFeature] = useState<{
-    id: number;
-    title: string;
-    category: string;
-    description: string;
-    status: "v1" | "phase2";
-    actionType: string;
-    actionLabel: string;
-  } | null>(null);
 
   // Inquiries / Consultant Requests State
   const [inquiries, setInquiries] = useState([
@@ -97,14 +97,306 @@ export default function AdminPage() {
     }
   ]);
 
-  // Alert notice toast
+  // Quotes data (Feature 4 & 5)
+  const [quotes, setQuotes] = useState([
+    {
+      id: "QT-902",
+      client: "L&T Expressway Package 4",
+      site: "Delhi-Mumbai Corridor, Sohna",
+      equipmentRequired: "Tata Hitachi 20-Ton Excavator (2 Units)",
+      quotedRate: "₹1,85,000 / mo per unit",
+      duration: "6 Months Guaranteed",
+      submittedDate: "28 Nov 2026",
+      status: "Under Client Review",
+      statusCode: "pending"
+    },
+    {
+      id: "QT-889",
+      client: "Afcons Infrastructure",
+      site: "Urban Metro Pillar Works, Rewari",
+      equipmentRequired: "ACE 40-Ton Mobile Crane",
+      quotedRate: "₹2,40,000 / mo",
+      duration: "3 Months",
+      submittedDate: "24 Nov 2026",
+      status: "Won & Approved",
+      statusCode: "approved"
+    },
+    {
+      id: "QT-871",
+      client: "NCC Urban Projects",
+      site: "Industrial Hub Sec-18, Bhiwadi",
+      equipmentRequired: "Schwing Stetter 7 CuM Transit Mixer",
+      quotedRate: "₹1,20,000 / mo",
+      duration: "4 Months",
+      submittedDate: "19 Nov 2026",
+      status: "Closed / Completed",
+      statusCode: "completed"
+    }
+  ]);
+
+  // Submit quote form state (Feature 4)
+  const [isSubmitQuoteModal, setIsSubmitQuoteModal] = useState(false);
+  const [quoteClient, setQuoteClient] = useState("");
+  const [quoteEquipment, setQuoteEquipment] = useState("");
+  const [quoteRate, setQuoteRate] = useState("");
+  const [quoteSite, setQuoteSite] = useState("");
+
+  // Maintenance Data (Feature 7)
+  const [maintenanceRecords, setMaintenanceRecords] = useState([
+    {
+      id: "maint_1",
+      machine: "Tata Hitachi EX 200 LC",
+      hours: "4,250 hrs",
+      lastService: "15 Nov 2026",
+      type: "Hydraulic Fluid & Filter Overhaul",
+      technician: "Ramesh Sharma (Cert. Level 3)",
+      cost: "₹38,500",
+      healthStatus: "Excellent"
+    },
+    {
+      id: "maint_2",
+      machine: "Schwing Stetter AM 7 FHC",
+      hours: "2,890 hrs",
+      lastService: "02 Nov 2026",
+      type: "Drum Roller Bearing Greasing & Seal Check",
+      technician: "RIGR Mobile Care Unit 2",
+      cost: "₹14,200",
+      healthStatus: "Optimal"
+    },
+    {
+      id: "maint_3",
+      machine: "JCB 3DX Super Backhoe",
+      hours: "6,100 hrs",
+      lastService: "22 Oct 2026",
+      type: "Transmission Oil Replacement & Boom Bushing",
+      technician: "Gurugram Central Yard Workshop",
+      cost: "₹22,800",
+      healthStatus: "Attention Soon"
+    }
+  ]);
+
+  // Spare Parts RFQ (Feature 8)
+  const [spareRfqs, setSpareRfqs] = useState([
+    {
+      id: "RFQ-401",
+      partName: "Hydraulic Main Pump Assembly (HPV-02)",
+      compatibleMachine: "Tata Hitachi EX 200 Series",
+      quantity: "1 Unit",
+      deliveryYard: "Bhiwadi Industrial Estate",
+      urgency: "Immediate (Breakdown)",
+      bidsReceived: 3,
+      status: "Active - Bids Open"
+    },
+    {
+      id: "RFQ-398",
+      partName: "Transit Mixer Drum Water Pump & Hose Set",
+      compatibleMachine: "Schwing Stetter 6-8 CuM",
+      quantity: "2 Sets",
+      deliveryYard: "Manesar Hub",
+      urgency: "Normal (3 Days)",
+      bidsReceived: 5,
+      status: "PO Issued"
+    }
+  ]);
+  const [isRfqModalOpen, setIsRfqModalOpen] = useState(false);
+  const [rfqPartName, setRfqPartName] = useState("");
+  const [rfqMachine, setRfqMachine] = useState("");
+  const [rfqQuantity, setRfqQuantity] = useState("1 Unit");
+
+  // Unused Spares Inventory (Feature 9)
+  const [unusedSpares, setUnusedSpares] = useState([
+    {
+      id: "spr_1",
+      title: "Genuine Komatsu PC210 Final Drive Sprockets",
+      condition: "Brand New In Crate",
+      listedBy: "Apex Earthmovers (Verified Owner)",
+      location: "Faridabad Yard",
+      originalPrice: "₹45,000",
+      askingPrice: "₹31,000",
+      discount: "31% OFF"
+    },
+    {
+      id: "spr_2",
+      title: "JCB 3DX Bucket Teeth (Pack of 8 with Pins)",
+      condition: "Unused Surplus Stock",
+      listedBy: "Kalyan Infra Fleet",
+      location: "Gurugram Sec-37",
+      originalPrice: "₹12,800",
+      askingPrice: "₹8,500",
+      discount: "34% OFF"
+    },
+    {
+      id: "spr_3",
+      title: "Danfoss Hydraulic Proportional Valve Block",
+      condition: "Surplus OEM Reserve",
+      listedBy: "Haryana Heavy Haul",
+      location: "Ambala Hub",
+      originalPrice: "₹78,000",
+      askingPrice: "₹52,000",
+      discount: "33% OFF"
+    }
+  ]);
+
+  // Parts Manual Requests (Feature 10)
+  const [manualRequests, setManualRequests] = useState([
+    {
+      id: "MAN-108",
+      machineModel: "Kobelco SK 210 Generation 10",
+      manualType: "Complete Hydraulic & Electric Schematic Manual",
+      owner: "Modern Infratech",
+      status: "PDF Sourced & Delivered",
+      downloadUrl: "#"
+    },
+    {
+      id: "MAN-112",
+      machineModel: "Volvo EC 210 D Prime",
+      manualType: "Engine Overhaul & Fuel Injector Torque Specs",
+      owner: "Star Fleet Logistics",
+      status: "Searching OEM Library",
+      downloadUrl: ""
+    }
+  ]);
+  const [reqMachineModel, setReqMachineModel] = useState("");
+
+  // Service Centres (Feature 11)
+  const serviceCentres = [
+    {
+      id: "sc_1",
+      name: "RIGR Certified Heavy Workshop - North Hub",
+      location: "NH-48 Kherki Daula, Gurugram",
+      specialization: "Excavator Hydraulics & Final Drives",
+      rating: "4.9 ★ (120+ Fleet Reviews)",
+      contact: "+91 98111 00223",
+      distance: "4.2 km from your hub"
+    },
+    {
+      id: "sc_2",
+      name: "NCR Hydraulic Doctor & Mobile Fleet Rig",
+      location: "Manesar Industrial Sector 8",
+      specialization: "On-Site Hose Crimping & Mobile Crane Rigging",
+      rating: "4.8 ★ (85 Fleet Reviews)",
+      contact: "+91 98222 33441",
+      distance: "8.5 km from your hub"
+    },
+    {
+      id: "sc_3",
+      name: "Ambala Heavy Machinery Works",
+      location: "GT Road Transport Nagar, Ambala",
+      specialization: "Engine Rebuilds, Transit Mixer Gearboxes",
+      rating: "4.9 ★ (190+ Fleet Reviews)",
+      contact: "+91 98789 12345",
+      distance: "Ambala Regional Hub"
+    }
+  ];
+
+  // Expert Help (Feature 12)
+  const [expertThreads, setExpertThreads] = useState([
+    {
+      id: "exp_1",
+      expertName: "Gurpreet Singh (22 Yrs OEM Master Mechanic)",
+      topic: "Sudden Boom Drop & Pressure Loss in 20-Ton Excavator",
+      question: "Our machine is losing hydraulic pressure under load above 180 bar. Main relief valve or spool leak?",
+      response: "Inspect the secondary port relief valve on boom circuit first. If o-ring backup ring is extruded, oil bypasses directly to tank.",
+      time: "25 mins ago",
+      resolved: true
+    },
+    {
+      id: "exp_2",
+      expertName: "Anand Verma (Electrical & CAN-Bus Specialist)",
+      topic: "ECM Error Code E-45 on Tata Hitachi Wheel Loader",
+      question: "Machine goes into limp mode after 20 minutes of continuous operation.",
+      response: "Check turbocharger boost sensor wiring harness near exhaust manifold. Heat degrades the shielding causing sensor glitch.",
+      time: "2 hours ago",
+      resolved: true
+    }
+  ]);
+  const [expertQuestion, setExpertQuestion] = useState("");
+
+  // Shared Transport (Feature 13)
+  const [transportTrailers, setTransportTrailers] = useState([
+    {
+      id: "tr_1",
+      route: "Gurugram (Haryana) → Jaipur (Rajasthan)",
+      trailerType: "Triple Axle Low-Bed Semi-Trailer (40-Ton Capacity)",
+      emptyDeckSpace: "12 Meters Available (Enough for 20-Ton Excavator or 2 Backhoes)",
+      departureTime: "Tomorrow, 06:00 AM",
+      transporter: "Shekhawat Heavy Carriers",
+      discountedRate: "₹38,000 (45% Savings vs Full Charter)",
+      seatsLeft: "Space Available"
+    },
+    {
+      id: "tr_2",
+      route: "Manesar (Haryana) → Chandigarh / Mohali",
+      trailerType: "Hydraulic Multi-Axle Puller",
+      emptyDeckSpace: "8 Meters Available (Backhoe Loader / Roller space)",
+      departureTime: "Dec 02, 09:00 PM",
+      transporter: "Punjab Roadlines Logistics",
+      discountedRate: "₹24,500 (40% Savings)",
+      seatsLeft: "Space Available"
+    }
+  ]);
+
+  // Community Feed (Feature 17)
+  const [communityPosts, setCommunityPosts] = useState([
+    {
+      id: "cp_1",
+      authorAlias: "Haryana_Fleet_88",
+      location: "Gurugram",
+      title: "GRAP Stage-IV operating advisory for NCR sites",
+      content: "Ensure all diesel generators on your site have dual-fuel retrofit kits installed. Flying squad inspections are active across Dwarka Expressway.",
+      likes: 24,
+      comments: 9,
+      time: "1 hour ago"
+    },
+    {
+      id: "cp_2",
+      authorAlias: "Punjab_Crane_Master",
+      location: "Ludhiana",
+      title: "Genuine hydraulic oil vendor recommendation?",
+      content: "Anyone using Servo 68 vs Shell Tellus S2 for high-temperature summer works in stone crushers? Looking for real operating hours report.",
+      likes: 18,
+      comments: 14,
+      time: "3 hours ago"
+    }
+  ]);
+  const [newCommunityPost, setNewCommunityPost] = useState("");
+
+  // Equipment Lessons (Feature 22)
+  const equipmentLessons = [
+    {
+      id: "les_1",
+      title: "Daily Walk-Around: Hydraulic Hose Inspection & Swivel Joint Health",
+      duration: "4 mins read",
+      reward: "₹500 RIGR Spare Credit",
+      level: "Essential for All Operators",
+      tags: ["Hydraulics", "Preventive Maintenance"]
+    },
+    {
+      id: "les_2",
+      title: "Turbocharger Cooldown Protocols: Preventing Shaft Seizure",
+      duration: "3 mins read",
+      reward: "₹500 RIGR Spare Credit",
+      level: "Intermediate Fleet Management",
+      tags: ["Diesel Engines", "Fuel Efficiency"]
+    },
+    {
+      id: "les_3",
+      title: "Tire Pressure & Ballast Optimization in Backhoe Loaders",
+      duration: "5 mins read",
+      reward: "₹500 RIGR Spare Credit",
+      level: "Fuel Saving Guide",
+      tags: ["Tires", "Operating Cost"]
+    }
+  ];
+
+  // Success alert
   const [adminNotice, setAdminNotice] = useState<string>("");
   const triggerNotice = (msg: string) => {
     setAdminNotice(msg);
     setTimeout(() => setAdminNotice(""), 4000);
   };
 
-  // Add Machine Handler
+  // Add Machine Handler (Feature 1)
   const handleCreateMachine = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newMakeModel || !newLocation) {
@@ -138,7 +430,7 @@ export default function AdminPage() {
     triggerNotice(`Successfully listed ${created.makeModel} into Live Fleet!`);
   };
 
-  // Toggle machine availability
+  // Toggle machine availability (Feature 2)
   const toggleMachineAvailability = (machineId: string) => {
     setMachines(prev =>
       prev.map(m => (m.id === machineId ? { ...m, isAvailable: !m.isAvailable } : m))
@@ -146,266 +438,103 @@ export default function AdminPage() {
     triggerNotice("Machine operating status updated!");
   };
 
-  // Delete machine
-  const handleDeleteMachine = (machineId: string) => {
-    setMachines(prev => prev.filter(m => m.id !== machineId));
-    triggerNotice("Equipment listing removed.");
+  // Submit quote handler (Feature 4)
+  const handleCreateQuote = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quoteClient || !quoteEquipment) return;
+    const newQ = {
+      id: `QT-${Math.floor(Math.random() * 900 + 100)}`,
+      client: quoteClient,
+      site: quoteSite || "Industrial Project Site",
+      equipmentRequired: quoteEquipment,
+      quotedRate: quoteRate || "₹1,75,000 / mo",
+      duration: "3-6 Months",
+      submittedDate: "Just now",
+      status: "Submitted to Client",
+      statusCode: "pending"
+    };
+    setQuotes([newQ, ...quotes]);
+    setIsSubmitQuoteModal(false);
+    setQuoteClient("");
+    setQuoteEquipment("");
+    setQuoteRate("");
+    setQuoteSite("");
+    triggerNotice(`Quote ${newQ.id} submitted successfully!`);
   };
 
-  // KYC Approval
-  const handleApproveKyc = (ownerId: string) => {
-    setOwners(prev =>
-      prev.map(o => (o.id === ownerId ? { ...o, status: "approved" } : o))
-    );
-    triggerNotice("Vendor Business KYC Approved! Access granted.");
+  // Submit RFQ handler (Feature 8)
+  const handleCreateRfq = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rfqPartName) return;
+    const newR = {
+      id: `RFQ-${Math.floor(Math.random() * 900 + 100)}`,
+      partName: rfqPartName,
+      compatibleMachine: rfqMachine || "Heavy Commercial Unit",
+      quantity: rfqQuantity,
+      deliveryYard: "Primary Operating Yard",
+      urgency: "Immediate",
+      bidsReceived: 0,
+      status: "Active - Bids Open"
+    };
+    setSpareRfqs([newR, ...spareRfqs]);
+    setIsRfqModalOpen(false);
+    setRfqPartName("");
+    setRfqMachine("");
+    triggerNotice(`RFQ ${newR.id} broadcasted to all certified vendors!`);
   };
 
-  const handleRejectKyc = (ownerId: string) => {
-    setOwners(prev =>
-      prev.map(o => (o.id === ownerId ? { ...o, status: "rejected" } : o))
-    );
-    triggerNotice("Owner registration marked as rejected.");
+  // Post in community (Feature 17)
+  const handlePostCommunity = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCommunityPost.trim()) return;
+    const newP = {
+      id: `cp_${Date.now()}`,
+      authorAlias: "Verified_Fleet_Owner",
+      location: "NCR Region",
+      title: "Owner Discussion Note",
+      content: newCommunityPost,
+      likes: 1,
+      comments: 0,
+      time: "Just now"
+    };
+    setCommunityPosts([newP, ...communityPosts]);
+    setNewCommunityPost("");
+    triggerNotice("Community insight posted successfully!");
   };
 
-  // 22 Features Data with Interactive Actions
-  const FEATURES_LIST = [
-    // 1. Machines and listings
-    {
-      id: 1,
-      category: "Machines and listings",
-      title: "1. List machines",
-      description: "Owners can add and list their commercial vehicles and machines directly to the platform.",
-      status: "v1" as const,
-      actionType: "open_add_machine",
-      actionLabel: "Launch Vehicle Listing Modal"
-    },
-    {
-      id: 2,
-      category: "Machines and listings",
-      title: "2. Machine status",
-      description: "Owners can see real-time operating status (Live, In-Transit, Maintenance, Booked).",
-      status: "v1" as const,
-      actionType: "goto_fleet",
-      actionLabel: "Manage Live Fleet Status"
-    },
-    {
-      id: 3,
-      category: "Machines and listings",
-      title: "3. Google Maps integration",
-      description: "Show machines, operating yards, work sites, and service centres on an interactive map.",
-      status: "phase2" as const,
-      actionType: "show_map_preview",
-      actionLabel: "Launch Map Yard Preview"
-    },
+  // Request manual handler (Feature 10)
+  const handleRequestManual = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reqMachineModel) return;
+    const newM = {
+      id: `MAN-${Math.floor(Math.random() * 900 + 100)}`,
+      machineModel: reqMachineModel,
+      manualType: "OEM Operations & Parts Breakdown Manual",
+      owner: "Fleet Admin",
+      status: "Searching OEM Library",
+      downloadUrl: ""
+    };
+    setManualRequests([newM, ...manualRequests]);
+    setReqMachineModel("");
+    triggerNotice("Manual request submitted to RIGR Technical Desk!");
+  };
 
-    // 2. Quotes and orders
-    {
-      id: 4,
-      category: "Quotes and orders",
-      title: "4. Submit quotes",
-      description: "Owners can submit competitive quotes against enterprise hire requirements.",
-      status: "phase2" as const,
-      actionType: "open_quote_demo",
-      actionLabel: "Test Quote Submission Engine"
-    },
-    {
-      id: 5,
-      category: "Quotes and orders",
-      title: "5. Quote history",
-      description: "Owners can inspect status of previous submissions and win/loss analytics.",
-      status: "phase2" as const,
-      actionType: "view_quote_history",
-      actionLabel: "Inspect Quote Pipeline"
-    },
-    {
-      id: 6,
-      category: "Quotes and orders",
-      title: "6. Order ROI",
-      description: "Calculate return on investment, net billing, fuel expense, and operator costs.",
-      status: "phase2" as const,
-      actionType: "calculate_roi",
-      actionLabel: "Open ROI Calculator"
-    },
-
-    // 3. Maintenance, parts and service
-    {
-      id: 7,
-      category: "Maintenance, parts and service",
-      title: "7. Maintenance data",
-      description: "Owners can view maintenance records, log engine hours, and schedule grease services.",
-      status: "phase2" as const,
-      actionType: "maintenance_records",
-      actionLabel: "View Maintenance Logs"
-    },
-    {
-      id: 8,
-      category: "Maintenance, parts and service",
-      title: "8. Spare parts RFQ",
-      description: "Owners can broadcast requests for quotation (RFQs) for fast-wearing spare parts.",
-      status: "phase2" as const,
-      actionType: "parts_rfq",
-      actionLabel: "Draft Spare Parts RFQ"
-    },
-    {
-      id: 9,
-      category: "Maintenance, parts and service",
-      title: "9. Unused spares",
-      description: "Owners can list surplus or unused spare parts inventory for other fleet owners.",
-      status: "phase2" as const,
-      actionType: "unused_spares",
-      actionLabel: "Browse Surplus Inventory"
-    },
-    {
-      id: 10,
-      category: "Maintenance, parts and service",
-      title: "10. Parts manual requests",
-      description: "Owners can request OEM parts manuals; RIGR support procures and provides them.",
-      status: "phase2" as const,
-      actionType: "request_manual",
-      actionLabel: "Request OEM Parts Manual"
-    },
-    {
-      id: 11,
-      category: "Maintenance, parts and service",
-      title: "11. Service centres",
-      description: "Find certified heavy equipment mechanics and authorized service centres nearby.",
-      status: "phase2" as const,
-      actionType: "service_centres",
-      actionLabel: "Locate Service Centres"
-    },
-    {
-      id: 12,
-      category: "Maintenance, parts and service",
-      title: "12. Expert help",
-      description: "Get real-time troubleshooting from master hydraulic and diesel mechanics.",
-      status: "v1" as const,
-      actionType: "goto_tech_queue",
-      actionLabel: "Open Expert Tech Dispatch"
-    },
-    {
-      id: 13,
-      category: "Maintenance, parts and service",
-      title: "13. Shared transport",
-      description: "Find and book space on low-bed transport trailers to move machines at lower cost.",
-      status: "phase2" as const,
-      actionType: "shared_transport",
-      actionLabel: "Book Shared Transport Trailer"
-    },
-
-    // 4. Reminders and alerts
-    {
-      id: 14,
-      category: "Reminders and alerts",
-      title: "14. Maintenance reminders",
-      description: "Automated engine hour reminders when hydraulic fluids and filters are due for change.",
-      status: "phase2" as const,
-      actionType: "test_alert",
-      actionLabel: "Trigger Service Alert Test"
-    },
-    {
-      id: 15,
-      category: "Reminders and alerts",
-      title: "15. Paperwork & insurance reminders",
-      description: "Notifications 30/15 days before fitness certificate, road tax, and policy expire.",
-      status: "phase2" as const,
-      actionType: "test_doc_alert",
-      actionLabel: "Simulate Insurance Alert"
-    },
-    {
-      id: 16,
-      category: "Reminders and alerts",
-      title: "16. Local operating alerts",
-      description: "Geo-alerts on GRAP bans, monsoon road limits, or regional transport restrictions.",
-      status: "phase2" as const,
-      actionType: "operating_alerts",
-      actionLabel: "Broadcast Local Alert"
-    },
-
-    // 5. Community and trust
-    {
-      id: 17,
-      category: "Community and trust",
-      title: "17. Community",
-      description: "Peer forum where construction equipment owners exchange operational insights.",
-      status: "v1" as const,
-      actionType: "open_community_hub",
-      actionLabel: "Enter Owner Community Feed"
-    },
-    {
-      id: 18,
-      category: "Community and trust",
-      title: "18. Profanity filter",
-      description: "Natural language filter blocking abusive words, threats, and spam across all chats.",
-      status: "v1" as const,
-      actionType: "goto_moderation",
-      actionLabel: "View Moderation Logs"
-    },
-    {
-      id: 19,
-      category: "Community and trust",
-      title: "19. No mobile number sharing",
-      description: "Smart regex engine intercepting phone numbers to protect platform integrity.",
-      status: "v1" as const,
-      actionType: "goto_moderation",
-      actionLabel: "Check Intercept Rules"
-    },
-    {
-      id: 20,
-      category: "Community and trust",
-      title: "20. Auto-assigned display names",
-      description: "Generates private pseudonym aliases (e.g. HaryanaFleet_88) to protect identity.",
-      status: "v1" as const,
-      actionType: "open_alias_generator",
-      actionLabel: "Test Alias Assignment"
-    },
-    {
-      id: 21,
-      category: "Community and trust",
-      title: "21. Business verification",
-      description: "Verify GSTIN, PAN, and Aadhaar documents before equipment trading goes live.",
-      status: "v1" as const,
-      actionType: "goto_kyc",
-      actionLabel: "Open KYC Verification Queue"
-    },
-
-    // 6. Engagement
-    {
-      id: 22,
-      category: "Engagement",
-      title: "22. Equipment lessons",
-      description: "Interactive bite-sized maintenance micro-lessons with reward incentives.",
-      status: "phase2" as const,
-      actionType: "open_lesson_sample",
-      actionLabel: "Preview Equipment Lesson"
-    }
-  ];
-
-  // Execute interactive feature actions
-  const handleFeatureAction = (feature: typeof FEATURES_LIST[0]) => {
-    switch (feature.actionType) {
-      case "open_add_machine":
-        setIsAddMachineOpen(true);
-        triggerNotice("Vehicle Registration Modal Opened!");
-        break;
-      case "goto_fleet":
-        setActiveTab("machines");
-        triggerNotice("Navigated to Fleet Management!");
-        break;
-      case "goto_kyc":
-        setActiveTab("kyc");
-        triggerNotice("Navigated to Business KYC Queue!");
-        break;
-      case "goto_moderation":
-        setActiveTab("moderation");
-        triggerNotice("Navigated to AI Moderation & Filter Logs!");
-        break;
-      case "open_community_hub":
-        window.location.href = "/dashboard/community";
-        break;
-      default:
-        setSelectedFeature(feature);
-        break;
-    }
+  // Submit expert question (Feature 12)
+  const handleAskExpert = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!expertQuestion.trim()) return;
+    const newT = {
+      id: `exp_${Date.now()}`,
+      expertName: "Senior Diagnostic Engineer (RIGR Desk)",
+      topic: "Technical Troubleshooting Inquiry",
+      question: expertQuestion,
+      response: "Inquiry assigned to master hydraulic specialist. Diagnostic review in progress.",
+      time: "Just now",
+      resolved: false
+    };
+    setExpertThreads([newT, ...expertThreads]);
+    setExpertQuestion("");
+    triggerNotice("Question dispatched to Master Technical Team!");
   };
 
   return (
@@ -468,7 +597,7 @@ export default function AdminPage() {
               Equipment Operations &amp; Control Center
             </h1>
             <p className="text-xs text-neutral-400 max-w-2xl">
-              Register vehicles, manage live equipment availability, inspect customer consultation inquiries, and execute the 22 owner platform features.
+              Each section below represents a live, operational capability of the RIGR Owner platform complete with real data, interactive tools, and management queues.
             </p>
           </div>
 
@@ -486,15 +615,15 @@ export default function AdminPage() {
         {/* Tab Switcher */}
         <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] pb-3">
           <button
-            onClick={() => setActiveTab("operations")}
+            onClick={() => setActiveTab("features")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === "operations"
+              activeTab === "features"
                 ? "bg-white text-[#0c0d0f] shadow-md"
                 : "text-neutral-400 hover:text-white hover:bg-white/5"
             }`}
           >
-            <Layers className="w-4 h-4" />
-            <span>Dashboard Overview</span>
+            <Sparkles className="w-4 h-4 text-[#c5a880]" />
+            <span>Interactive Features (Sections &amp; Data)</span>
           </button>
 
           <button
@@ -506,7 +635,7 @@ export default function AdminPage() {
             }`}
           >
             <Truck className="w-4 h-4" />
-            <span>Fleet &amp; Machines ({machines.length})</span>
+            <span>Live Fleet &amp; Machines ({machines.length})</span>
           </button>
 
           <button
@@ -518,240 +647,763 @@ export default function AdminPage() {
             }`}
           >
             <PhoneCall className="w-4 h-4" />
-            <span>Consultant Requests ({inquiries.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("features")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === "features"
-                ? "bg-white text-[#0c0d0f] shadow-md"
-                : "text-neutral-400 hover:text-white hover:bg-white/5"
-            }`}
-          >
-            <Sparkles className="w-4 h-4 text-[#c5a880]" />
-            <span>22 Interactive Features</span>
-            <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-full font-mono">
-              Executable
-            </span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("kyc")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === "kyc"
-                ? "bg-white text-[#0c0d0f] shadow-md"
-                : "text-neutral-400 hover:text-white hover:bg-white/5"
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>KYC Verification ({owners.filter(o => o.status === "pending_review").length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("moderation")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === "moderation"
-                ? "bg-white text-[#0c0d0f] shadow-md"
-                : "text-neutral-400 hover:text-white hover:bg-white/5"
-            }`}
-          >
-            <Shield className="w-4 h-4" />
-            <span>AI Moderation</span>
+            <span>Consultant Leads ({inquiries.length})</span>
           </button>
         </div>
 
         {/* ========================================================================= */}
-        {/* TAB 1: OPERATIONS / OVERVIEW DASHBOARD                                   */}
-        {/* ========================================================================= */}
-        {activeTab === "operations" && (
-          <div className="space-y-6">
-            {/* Quick Actions Panel */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div
-                onClick={() => setIsAddMachineOpen(true)}
-                className="glass-panel p-5 rounded-3xl border border-white/[0.08] hover:border-[#c5a880]/50 transition-all cursor-pointer group"
-              >
-                <div className="w-10 h-10 rounded-xl bg-[#c5a880]/10 flex items-center justify-center text-[#c5a880] mb-3 group-hover:bg-[#c5a880] group-hover:text-black transition-all">
-                  <Plus className="w-5 h-5" />
-                </div>
-                <h3 className="text-sm font-bold text-white mb-1">List New Machinery</h3>
-                <p className="text-xs text-neutral-400">
-                  Register heavy machinery, cranes, transit mixers, or commercial haulers into the live directory.
-                </p>
-              </div>
-
-              <div
-                onClick={() => setActiveTab("inquiries")}
-                className="glass-panel p-5 rounded-3xl border border-white/[0.08] hover:border-[#c5a880]/50 transition-all cursor-pointer group"
-              >
-                <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-white mb-3 group-hover:bg-white group-hover:text-black transition-all">
-                  <PhoneCall className="w-5 h-5" />
-                </div>
-                <h3 className="text-sm font-bold text-white mb-1">Consultation Inquiries</h3>
-                <p className="text-xs text-neutral-400">
-                  Review incoming requests submitted from machine cards with user contact details and equipment specs.
-                </p>
-              </div>
-
-              <div
-                onClick={() => setActiveTab("features")}
-                className="glass-panel p-5 rounded-3xl border border-white/[0.08] hover:border-[#c5a880]/50 transition-all cursor-pointer group"
-              >
-                <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:bg-[#c5a880] group-hover:text-black transition-all">
-                  <Sparkles className="w-5 h-5" />
-                </div>
-                <h3 className="text-sm font-bold text-white mb-1">Interactive 22 Features</h3>
-                <p className="text-xs text-neutral-400">
-                  Directly trigger and test any of the 22 owner features with working modals and workflows.
-                </p>
-              </div>
-            </div>
-
-            {/* Live Fleet Preview */}
-            <div className="glass-panel p-6 rounded-3xl border border-white/[0.08] space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-base font-bold text-white">Live Fleet Status</h3>
-                  <p className="text-xs text-neutral-400">Equipment listed on the public Machines directory.</p>
-                </div>
-                <button
-                  onClick={() => setActiveTab("machines")}
-                  className="text-xs text-[#c5a880] hover:underline flex items-center gap-1 font-semibold"
-                >
-                  <span>View All Fleet</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-white/[0.08] text-neutral-400">
-                    <tr>
-                      <th className="py-2.5 px-3">Equipment</th>
-                      <th className="py-2.5 px-3">Category</th>
-                      <th className="py-2.5 px-3">Yard Location</th>
-                      <th className="py-2.5 px-3">Rate / Month</th>
-                      <th className="py-2.5 px-3">Status</th>
-                      <th className="py-2.5 px-3 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/[0.04]">
-                    {machines.slice(0, 5).map((machine) => (
-                      <tr key={machine.id} className="hover:bg-white/[0.02]">
-                        <td className="py-3 px-3 font-semibold text-white">
-                          {machine.makeModel}
-                        </td>
-                        <td className="py-3 px-3 text-neutral-300">{machine.equipmentType}</td>
-                        <td className="py-3 px-3 text-neutral-400">{machine.location}</td>
-                        <td className="py-3 px-3 text-neutral-200">
-                          ₹{machine.monthlyRate ? machine.monthlyRate.toLocaleString("en-IN") : "Contact"}
-                        </td>
-                        <td className="py-3 px-3">
-                          <span
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-medium border ${
-                              machine.isAvailable
-                                ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
-                                : "bg-amber-500/10 border-amber-500/20 text-amber-300"
-                            }`}
-                          >
-                            {machine.isAvailable ? "Available" : "Rented / Active"}
-                          </span>
-                        </td>
-                        <td className="py-3 px-3 text-right">
-                          <button
-                            onClick={() => toggleMachineAvailability(machine.id)}
-                            className="text-xs text-neutral-400 hover:text-white px-2.5 py-1 rounded-lg bg-white/5 border border-white/10"
-                          >
-                            Toggle Status
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================================= */}
-        {/* TAB 2: INTERACTIVE 22 FEATURES (NOT PLAIN TEXT)                           */}
+        {/* TAB: INTERACTIVE FEATURES WITH INDIVIDUAL SECTIONS & DATA                 */}
         {/* ========================================================================= */}
         {activeTab === "features" && (
-          <div className="space-y-6">
-            <div className="glass-panel p-6 rounded-3xl border border-white/[0.08] space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-[#c5a880] tracking-wider">
-                    Interactive Feature Console
-                  </span>
-                  <h3 className="text-xl font-bold text-white">All 22 RIGR Owner &amp; Vendor Features</h3>
-                </div>
-                <span className="text-xs bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 px-3 py-1.5 rounded-full font-medium">
-                  Click Any Feature Card to Execute
-                </span>
-              </div>
-              <p className="text-xs text-neutral-400">
-                Each card below represents a real capability of the platform. Click on any card or its action button to launch the corresponding workflow, modal, or queue.
-              </p>
+          <div className="space-y-10">
+
+            {/* Quick Feature Jump Navigation Bar */}
+            <div className="glass-panel p-4 rounded-2xl border border-white/[0.08] flex items-center gap-2 overflow-x-auto text-xs">
+              <span className="text-[11px] font-bold text-[#c5a880] uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
+                <Filter className="w-3.5 h-3.5" /> Jump to:
+              </span>
+              {[
+                { label: "All Sections", id: "all" },
+                { label: "1. List Machines", id: "feat-1" },
+                { label: "2. Machine Status", id: "feat-2" },
+                { label: "4. Submit Quotes", id: "feat-4" },
+                { label: "5. Quote History", id: "feat-5" },
+                { label: "7. Maintenance Data", id: "feat-7" },
+                { label: "8. Spare Parts RFQ", id: "feat-8" },
+                { label: "9. Unused Spares", id: "feat-9" },
+                { label: "10. Parts Manuals", id: "feat-10" },
+                { label: "11. Service Centres", id: "feat-11" },
+                { label: "12. Expert Help", id: "feat-12" },
+                { label: "13. Shared Transport", id: "feat-13" },
+                { label: "17. Community", id: "feat-17" },
+                { label: "22. Lessons", id: "feat-22" },
+              ].map(item => (
+                <button
+                  key={item.id}
+                  onClick={() => setSelectedFeatureTab(item.id)}
+                  className={`px-3 py-1.5 rounded-full shrink-0 transition-all font-medium ${
+                    selectedFeatureTab === item.id
+                      ? "bg-[#c5a880] text-black font-bold"
+                      : "bg-white/5 hover:bg-white/10 text-neutral-300"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
 
-            {/* Feature Cards Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {FEATURES_LIST.map((feature) => (
-                <div
-                  key={feature.id}
-                  onClick={() => handleFeatureAction(feature)}
-                  className="glass-panel p-5 rounded-2xl border border-white/[0.08] hover:border-[#c5a880]/60 transition-all cursor-pointer group flex flex-col justify-between"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] uppercase font-mono text-[#c5a880] font-semibold">
-                        {feature.category}
+            {/* =================================================================== */}
+            {/* FEATURE 1 & 2: LIST MACHINES & REAL-TIME MACHINE STATUS             */}
+            {/* =================================================================== */}
+            {(selectedFeatureTab === "all" || selectedFeatureTab === "feat-1" || selectedFeatureTab === "feat-2") && (
+              <section id="feat-1" className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/[0.08] space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
+                        Feature 1 &amp; Feature 2
                       </span>
-                      <span
-                        className={`text-[9px] px-2 py-0.5 rounded-full font-semibold border ${
-                          feature.status === "v1"
-                            ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
-                            : "bg-blue-500/10 text-blue-300 border-blue-500/30"
-                        }`}
-                      >
-                        {feature.status === "v1" ? "Active (V1)" : "Interactive Preview"}
+                      <span className="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold">
+                        Live Fleet Active
                       </span>
                     </div>
-
-                    <h4 className="text-sm font-bold text-white group-hover:text-[#c5a880] transition-colors">
-                      {feature.title}
-                    </h4>
-
-                    <p className="text-xs text-neutral-400 leading-relaxed">
-                      {feature.description}
+                    <h2 className="text-xl font-bold text-white">1. List Machines &amp; 2. Machine Status Management</h2>
+                    <p className="text-xs text-neutral-400">
+                      Owners can add, register, and monitor current status (Available, Rented, In-Transit) of each commercial vehicle.
                     </p>
                   </div>
 
-                  <div className="pt-4 mt-3 border-t border-white/[0.06] flex items-center justify-between">
-                    <span className="text-xs font-semibold text-white group-hover:text-[#c5a880] transition-colors flex items-center gap-1.5">
-                      <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>{feature.actionLabel}</span>
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-neutral-500 group-hover:text-white group-hover:translate-x-1 transition-all" />
+                  <button
+                    onClick={() => setIsAddMachineOpen(true)}
+                    className="bg-white text-black font-bold text-xs px-4 py-2.5 rounded-full hover:bg-neutral-200 transition-all flex items-center gap-2 self-start sm:self-auto shadow-md"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>List New Vehicle / Machine</span>
+                  </button>
+                </div>
+
+                {/* Machines Data Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {machines.slice(0, 6).map((m) => (
+                    <div key={m.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] uppercase font-mono text-[#c5a880] font-semibold">
+                          {m.equipmentType}
+                        </span>
+                        <span
+                          className={`text-[9px] px-2 py-0.5 rounded-full font-semibold border ${
+                            m.isAvailable
+                              ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
+                              : "bg-amber-500/10 text-amber-300 border-amber-500/30"
+                          }`}
+                        >
+                          {m.isAvailable ? "● Live / Available" : "● Booked / Rented"}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-xl overflow-hidden bg-neutral-900 shrink-0">
+                          <img src={m.photos[0]} alt={m.makeModel} className="w-full h-full object-cover" />
+                        </div>
+                        <div>
+                          <h4 className="text-sm font-bold text-white">{m.makeModel}</h4>
+                          <span className="text-xs text-neutral-400">{m.location}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs text-neutral-300 pt-1">
+                        <span>Rate: <strong className="text-white">₹{m.monthlyRate?.toLocaleString("en-IN")}/mo</strong></span>
+                        <span>Spec: <strong className="text-white">{m.capacity}</strong></span>
+                      </div>
+
+                      <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between">
+                        <button
+                          onClick={() => toggleMachineAvailability(m.id)}
+                          className="text-xs px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white font-medium transition-all"
+                        >
+                          {m.isAvailable ? "Set Booked" : "Set Available"}
+                        </button>
+                        <span className="text-[10px] text-neutral-500 font-mono">ID: {m.id}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* =================================================================== */}
+            {/* FEATURE 4 & 5: SUBMIT QUOTES & QUOTE HISTORY PIPELINE               */}
+            {/* =================================================================== */}
+            {(selectedFeatureTab === "all" || selectedFeatureTab === "feat-4" || selectedFeatureTab === "feat-5") && (
+              <section id="feat-4" className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/[0.08] space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
+                        Feature 4 &amp; Feature 5
+                      </span>
+                      <span className="text-[9px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full font-semibold">
+                        Bidding Engine
+                      </span>
+                    </div>
+                    <h2 className="text-xl font-bold text-white">4. Submit Quotes &amp; 5. Quote History Pipeline</h2>
+                    <p className="text-xs text-neutral-400">
+                      Submit competitive hire quotations against corporate inquiries, monitor quotation pipelines, and track wins.
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() => setIsSubmitQuoteModal(true)}
+                    className="bg-[#c5a880] text-black font-bold text-xs px-4 py-2.5 rounded-full hover:brightness-110 transition-all flex items-center gap-2 self-start sm:self-auto shadow-md"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Submit New Enterprise Quote</span>
+                  </button>
+                </div>
+
+                {/* Quotes Table Data */}
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-white/[0.08] text-neutral-400">
+                      <tr>
+                        <th className="py-2.5 px-3">Quote ID</th>
+                        <th className="py-2.5 px-3">Enterprise Client</th>
+                        <th className="py-2.5 px-3">Project Site</th>
+                        <th className="py-2.5 px-3">Equipment Quoted</th>
+                        <th className="py-2.5 px-3">Quoted Rate</th>
+                        <th className="py-2.5 px-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.04]">
+                      {quotes.map((q) => (
+                        <tr key={q.id} className="hover:bg-white/[0.02]">
+                          <td className="py-3 px-3 font-mono font-bold text-[#c5a880]">{q.id}</td>
+                          <td className="py-3 px-3 font-semibold text-white">{q.client}</td>
+                          <td className="py-3 px-3 text-neutral-400">{q.site}</td>
+                          <td className="py-3 px-3 text-neutral-300">{q.equipmentRequired}</td>
+                          <td className="py-3 px-3 font-mono text-white">{q.quotedRate}</td>
+                          <td className="py-3 px-3">
+                            <span
+                              className={`px-2.5 py-1 rounded-full text-[10px] font-semibold border ${
+                                q.statusCode === "approved"
+                                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                                  : q.statusCode === "completed"
+                                  ? "bg-neutral-800 border-white/10 text-neutral-400"
+                                  : "bg-amber-500/10 border-amber-500/30 text-amber-300"
+                              }`}
+                            >
+                              {q.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+
+            {/* =================================================================== */}
+            {/* FEATURE 7: MAINTENANCE DATA & ENGINE LOGS                            */}
+            {/* =================================================================== */}
+            {(selectedFeatureTab === "all" || selectedFeatureTab === "feat-7") && (
+              <section id="feat-7" className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/[0.08] space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
+                        Feature 7
+                      </span>
+                      <span className="text-[9px] bg-purple-500/10 text-purple-400 border border-purple-500/20 px-2 py-0.5 rounded-full font-semibold">
+                        Health Telematics
+                      </span>
+                    </div>
+                    <h2 className="text-xl font-bold text-white">7. Maintenance Data &amp; Equipment Service Logs</h2>
+                    <p className="text-xs text-neutral-400">
+                      Track operating hours, overhaul records, and certified technician sign-offs for complete fleet reliability.
+                    </p>
                   </div>
                 </div>
-              ))}
-            </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {maintenanceRecords.map((m) => (
+                    <div key={m.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-white">{m.machine}</span>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 border border-white/10 text-neutral-300">
+                          {m.hours}
+                        </span>
+                      </div>
+
+                      <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/[0.04] text-xs space-y-1">
+                        <div className="text-neutral-400">Recent Service:</div>
+                        <div className="font-semibold text-white">{m.type}</div>
+                        <div className="text-[11px] text-neutral-500">Date: {m.lastService} • Cost: {m.cost}</div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs pt-1">
+                        <span className="text-[11px] text-neutral-400">{m.technician}</span>
+                        <span className="text-[10px] text-emerald-400 font-semibold">{m.healthStatus}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* =================================================================== */}
+            {/* FEATURE 8: SPARE PARTS RFQ                                          */}
+            {/* =================================================================== */}
+            {(selectedFeatureTab === "all" || selectedFeatureTab === "feat-8") && (
+              <section id="feat-8" className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/[0.08] space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
+                        Feature 8
+                      </span>
+                      <span className="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold">
+                        Procurement Broadcast
+                      </span>
+                    </div>
+                    <h2 className="text-xl font-bold text-white">8. Spare Parts RFQ Broadcast Engine</h2>
+                    <p className="text-xs text-neutral-400">
+                      Send out requests for quotation for critical breakdown parts and receive competing quotes from verified distributors.
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() => setIsRfqModalOpen(true)}
+                    className="bg-white text-black font-bold text-xs px-4 py-2.5 rounded-full hover:bg-neutral-200 transition-all flex items-center gap-2 self-start sm:self-auto shadow-md"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Create Spare Parts RFQ</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {spareRfqs.map((rfq) => (
+                    <div key={rfq.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-mono font-bold text-[#c5a880]">{rfq.id}</span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-semibold border border-emerald-500/20">
+                          {rfq.status}
+                        </span>
+                      </div>
+
+                      <h4 className="text-sm font-bold text-white">{rfq.partName}</h4>
+                      
+                      <div className="text-xs text-neutral-400 space-y-1">
+                        <div>Compatibility: <strong className="text-white">{rfq.compatibleMachine}</strong></div>
+                        <div>Quantity: {rfq.quantity} • Delivery Hub: {rfq.deliveryYard}</div>
+                        <div>Urgency: <span className="text-amber-400 font-semibold">{rfq.urgency}</span></div>
+                      </div>
+
+                      <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs">
+                        <span className="text-neutral-400 font-medium">Bids received: <strong>{rfq.bidsReceived} quotes</strong></span>
+                        <button
+                          onClick={() => triggerNotice(`Reviewing quotes for ${rfq.id}`)}
+                          className="text-[#c5a880] hover:underline font-semibold"
+                        >
+                          Review Supplier Bids →
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* =================================================================== */}
+            {/* FEATURE 9: UNUSED SPARES MARKETPLACE                                */}
+            {/* =================================================================== */}
+            {(selectedFeatureTab === "all" || selectedFeatureTab === "feat-9") && (
+              <section id="feat-9" className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/[0.08] space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
+                        Feature 9
+                      </span>
+                      <span className="text-[9px] bg-amber-500/10 text-amber-300 border border-amber-500/20 px-2 py-0.5 rounded-full font-semibold">
+                        Peer Inventory
+                      </span>
+                    </div>
+                    <h2 className="text-xl font-bold text-white">9. Unused Spares Inventory (Peer-to-Peer Trading)</h2>
+                    <p className="text-xs text-neutral-400">
+                      List surplus parts, valves, filters, and hydraulics so other fleet owners can buy at discounted rates.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {unusedSpares.map((sp) => (
+                    <div key={sp.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-3 flex flex-col justify-between">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            {sp.discount}
+                          </span>
+                          <span className="text-[10px] text-neutral-400">{sp.condition}</span>
+                        </div>
+
+                        <h4 className="text-xs sm:text-sm font-bold text-white leading-snug">{sp.title}</h4>
+
+                        <p className="text-xs text-neutral-400">
+                          Listed by: {sp.listedBy} • {sp.location}
+                        </p>
+                      </div>
+
+                      <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
+                        <div>
+                          <div className="text-[10px] text-neutral-500 line-through">{sp.originalPrice}</div>
+                          <div className="text-sm font-bold text-white">{sp.askingPrice}</div>
+                        </div>
+                        <button
+                          onClick={() => triggerNotice(`Contact request sent to ${sp.listedBy}`)}
+                          className="px-3 py-1.5 rounded-full bg-white text-black font-semibold text-xs hover:bg-neutral-200 transition-all"
+                        >
+                          Buy Spare
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* =================================================================== */}
+            {/* FEATURE 10: PARTS MANUAL REQUESTS                                   */}
+            {/* =================================================================== */}
+            {(selectedFeatureTab === "all" || selectedFeatureTab === "feat-10") && (
+              <section id="feat-10" className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/[0.08] space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
+                        Feature 10
+                      </span>
+                      <span className="text-[9px] bg-blue-500/10 text-blue-300 border border-blue-500/20 px-2 py-0.5 rounded-full font-semibold">
+                        OEM Documentation
+                      </span>
+                    </div>
+                    <h2 className="text-xl font-bold text-white">10. Parts Manual Requests Desk</h2>
+                    <p className="text-xs text-neutral-400">
+                      Request hard-to-find OEM service manuals, wiring diagrams, and parts catalogs; RIGR engineers source and provide them.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                  {/* Request Form */}
+                  <form onSubmit={handleRequestManual} className="md:col-span-5 p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-3">
+                    <h4 className="text-xs font-bold text-white">Submit New Manual Request</h4>
+                    <div>
+                      <label className="text-[11px] text-neutral-300 block mb-1">Machine Model &amp; Series</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Komatsu PC 210-10M0 or CAT 320D2"
+                        value={reqMachineModel}
+                        onChange={(e) => setReqMachineModel(e.target.value)}
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#c5a880]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="w-full bg-[#c5a880] text-black font-bold text-xs py-2 rounded-full hover:brightness-110 transition-all flex items-center justify-center gap-1.5 shadow-md"
+                    >
+                      <FileQuestion className="w-3.5 h-3.5" />
+                      <span>Request OEM Manual</span>
+                    </button>
+                  </form>
+
+                  {/* Active Requests List */}
+                  <div className="md:col-span-7 space-y-3">
+                    {manualRequests.map((req) => (
+                      <div key={req.id} className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between text-xs">
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono font-bold text-[#c5a880]">{req.id}</span>
+                            <span className="font-semibold text-white">{req.machineModel}</span>
+                          </div>
+                          <div className="text-neutral-400 text-[11px]">{req.manualType}</div>
+                        </div>
+
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                          {req.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* =================================================================== */}
+            {/* FEATURE 11: SERVICE CENTRES                                         */}
+            {/* =================================================================== */}
+            {(selectedFeatureTab === "all" || selectedFeatureTab === "feat-11") && (
+              <section id="feat-11" className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/[0.08] space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
+                        Feature 11
+                      </span>
+                      <span className="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold">
+                        Authorized Network
+                      </span>
+                    </div>
+                    <h2 className="text-xl font-bold text-white">11. Verified Service Centres &amp; Heavy Workshops</h2>
+                    <p className="text-xs text-neutral-400">
+                      Locate and connect with heavy equipment workshops and authorized repair facilities across transport hubs.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {serviceCentres.map((sc) => (
+                    <div key={sc.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-3">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-[10px] text-amber-300 font-semibold">{sc.rating}</span>
+                        <span className="text-[10px] text-neutral-400">{sc.distance}</span>
+                      </div>
+
+                      <h4 className="text-sm font-bold text-white">{sc.name}</h4>
+
+                      <div className="text-xs text-neutral-400 space-y-1">
+                        <div className="flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-[#c5a880] shrink-0" />
+                          <span>{sc.location}</span>
+                        </div>
+                        <div className="text-[11px] text-neutral-300">
+                          Specialty: {sc.specialization}
+                        </div>
+                      </div>
+
+                      <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs">
+                        <span className="font-mono text-white font-semibold">{sc.contact}</span>
+                        <button
+                          onClick={() => triggerNotice(`Calling ${sc.name}...`)}
+                          className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium"
+                        >
+                          Connect
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* =================================================================== */}
+            {/* FEATURE 12: EXPERT HELP                                             */}
+            {/* =================================================================== */}
+            {(selectedFeatureTab === "all" || selectedFeatureTab === "feat-12") && (
+              <section id="feat-12" className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/[0.08] space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
+                        Feature 12
+                      </span>
+                      <span className="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold">
+                        Master Mechanics Desk
+                      </span>
+                    </div>
+                    <h2 className="text-xl font-bold text-white">12. Expert Help &amp; Diagnostic Troubleshooting</h2>
+                    <p className="text-xs text-neutral-400">
+                      Direct diagnostic support from senior hydraulic and diesel engineers for on-site breakdowns and error codes.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                  {/* Ask Question Form */}
+                  <form onSubmit={handleAskExpert} className="md:col-span-5 p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-3">
+                    <h4 className="text-xs font-bold text-white">Ask an OEM Master Mechanic</h4>
+                    <p className="text-[11px] text-neutral-400">
+                      Describe the abnormal noise, pressure loss, or dashboard error code:
+                    </p>
+                    <textarea
+                      rows={3}
+                      required
+                      placeholder="e.g. CAT 320D engine stalling under high boom lift load..."
+                      value={expertQuestion}
+                      onChange={(e) => setExpertQuestion(e.target.value)}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#c5a880]"
+                    />
+                    <button
+                      type="submit"
+                      className="w-full bg-white text-black font-bold text-xs py-2.5 rounded-full hover:bg-neutral-200 transition-all flex items-center justify-center gap-1.5 shadow-md"
+                    >
+                      <Wrench className="w-3.5 h-3.5" />
+                      <span>Dispatch Question to Expert</span>
+                    </button>
+                  </form>
+
+                  {/* Solved Threads */}
+                  <div className="md:col-span-7 space-y-3">
+                    {expertThreads.map((thread) => (
+                      <div key={thread.id} className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-2 text-xs">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-white">{thread.topic}</span>
+                          <span className="text-[10px] text-neutral-500 font-mono">{thread.time}</span>
+                        </div>
+                        <p className="text-neutral-400 text-[11px]">
+                          <strong>Q:</strong> {thread.question}
+                        </p>
+                        <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[11px] space-y-0.5">
+                          <span className="font-semibold block">{thread.expertName}:</span>
+                          <p>{thread.response}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* =================================================================== */}
+            {/* FEATURE 13: SHARED TRANSPORT                                        */}
+            {/* =================================================================== */}
+            {(selectedFeatureTab === "all" || selectedFeatureTab === "feat-13") && (
+              <section id="feat-13" className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/[0.08] space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
+                        Feature 13
+                      </span>
+                      <span className="text-[9px] bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 px-2 py-0.5 rounded-full font-semibold">
+                        Cost Optimization
+                      </span>
+                    </div>
+                    <h2 className="text-xl font-bold text-white">13. Shared Low-Bed Transport Trailer Booking</h2>
+                    <p className="text-xs text-neutral-400">
+                      Book spare deck capacity on return-trip low-bed trailers to transport machinery at 40-50% reduced costs.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {transportTrailers.map((tr) => (
+                    <div key={tr.id} className="p-5 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-3">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-emerald-400 font-semibold">{tr.seatsLeft}</span>
+                        <span className="text-neutral-400 font-mono">{tr.departureTime}</span>
+                      </div>
+
+                      <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                        <Truck className="w-4 h-4 text-[#c5a880]" />
+                        <span>{tr.route}</span>
+                      </h4>
+
+                      <div className="text-xs text-neutral-400 space-y-1">
+                        <div>Trailer: <strong className="text-neutral-200">{tr.trailerType}</strong></div>
+                        <div>Available Deck: <span className="text-white">{tr.emptyDeckSpace}</span></div>
+                        <div>Transporter: {tr.transporter}</div>
+                      </div>
+
+                      <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between">
+                        <span className="font-bold text-base text-white">{tr.discountedRate}</span>
+                        <button
+                          onClick={() => triggerNotice(`Booking slot on trailer ${tr.id}...`)}
+                          className="px-4 py-1.5 rounded-full bg-white text-black font-semibold text-xs hover:bg-neutral-200 transition-all shadow-md"
+                        >
+                          Book Deck Space
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* =================================================================== */}
+            {/* FEATURE 17: COMMUNITY                                               */}
+            {/* =================================================================== */}
+            {(selectedFeatureTab === "all" || selectedFeatureTab === "feat-17") && (
+              <section id="feat-17" className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/[0.08] space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
+                        Feature 17
+                      </span>
+                      <span className="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold">
+                        Peer Networking
+                      </span>
+                    </div>
+                    <h2 className="text-xl font-bold text-white">17. Owner Community &amp; Verified Operator Forum</h2>
+                    <p className="text-xs text-neutral-400">
+                      Collaborative space where machinery owners share local ground alerts, contractor advisories, and technical tips.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Post New Topic */}
+                <form onSubmit={handlePostCommunity} className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-3">
+                  <div className="flex items-center gap-2">
+                    <MessageSquare className="w-4 h-4 text-[#c5a880]" />
+                    <span className="text-xs font-bold text-white">Share an operational update with fleet owners:</span>
+                  </div>
+                  <textarea
+                    rows={2}
+                    required
+                    placeholder="Share advice, road restriction alert, or project inquiry..."
+                    value={newCommunityPost}
+                    onChange={(e) => setNewCommunityPost(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#c5a880]"
+                  />
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      className="bg-white text-black font-bold text-xs px-5 py-2 rounded-full hover:bg-neutral-200 transition-all shadow-md"
+                    >
+                      Post to Community
+                    </button>
+                  </div>
+                </form>
+
+                {/* Posts Feed */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {communityPosts.map((post) => (
+                    <div key={post.id} className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-3">
+                      <div className="flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-[#c5a880]">{post.authorAlias}</span>
+                          <span className="text-neutral-500 text-[10px]">({post.location})</span>
+                        </div>
+                        <span className="text-neutral-500 text-[10px]">{post.time}</span>
+                      </div>
+
+                      <h4 className="text-sm font-bold text-white">{post.title}</h4>
+                      <p className="text-xs text-neutral-300 leading-relaxed">{post.content}</p>
+
+                      <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs text-neutral-400">
+                        <span>❤️ {post.likes} Likes • 💬 {post.comments} Comments</span>
+                        <button
+                          onClick={() => triggerNotice("Liked community post!")}
+                          className="hover:text-white"
+                        >
+                          Like Post
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* =================================================================== */}
+            {/* FEATURE 22: EQUIPMENT LESSONS                                       */}
+            {/* =================================================================== */}
+            {(selectedFeatureTab === "all" || selectedFeatureTab === "feat-22") && (
+              <section id="feat-22" className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/[0.08] space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
+                        Feature 22
+                      </span>
+                      <span className="text-[9px] bg-amber-500/10 text-amber-300 border border-amber-500/20 px-2 py-0.5 rounded-full font-semibold">
+                        Interactive Knowledge
+                      </span>
+                    </div>
+                    <h2 className="text-xl font-bold text-white">22. Equipment Lessons &amp; Operator Incentive Modules</h2>
+                    <p className="text-xs text-neutral-400">
+                      Short 3-minute lessons on heavy machinery preventive maintenance, fuel savings, and daily checks with reward credits.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {equipmentLessons.map((les) => (
+                    <div key={les.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-3 flex flex-col justify-between">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-neutral-400 font-mono text-[10px]">{les.duration}</span>
+                          <span className="text-emerald-400 font-bold text-[10px]">{les.reward}</span>
+                        </div>
+
+                        <h4 className="text-sm font-bold text-white leading-snug">{les.title}</h4>
+                        <div className="text-[11px] text-neutral-400">{les.level}</div>
+                      </div>
+
+                      <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
+                        <div className="flex gap-1">
+                          {les.tags.map(t => (
+                            <span key={t} className="text-[9px] bg-white/5 px-1.5 py-0.5 rounded text-neutral-400">{t}</span>
+                          ))}
+                        </div>
+                        <button
+                          onClick={() => triggerNotice(`Started Lesson: ${les.title}`)}
+                          className="px-3.5 py-1.5 rounded-full bg-white text-black font-semibold text-xs hover:bg-neutral-200 transition-all flex items-center gap-1"
+                        >
+                          <BookOpen className="w-3 h-3" />
+                          <span>Start Lesson</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
           </div>
         )}
 
         {/* ========================================================================= */}
-        {/* TAB 3: FLEET & MACHINES MANAGEMENT                                       */}
+        {/* TAB: FLEET & MACHINES DIRECTORY                                          */}
         {/* ========================================================================= */}
         {activeTab === "machines" && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-bold text-white">Registered Machinery &amp; Vehicles</h3>
-                <p className="text-xs text-neutral-400">Total {machines.length} units listed in live catalog.</p>
+                <h3 className="text-lg font-bold text-white">Registered Fleet Directory</h3>
+                <p className="text-xs text-neutral-400">Total {machines.length} commercial units listed in live catalog.</p>
               </div>
               <button
                 onClick={() => setIsAddMachineOpen(true)}
@@ -805,7 +1457,10 @@ export default function AdminPage() {
                       {machine.isAvailable ? "Mark Rented" : "Mark Available"}
                     </button>
                     <button
-                      onClick={() => handleDeleteMachine(machine.id)}
+                      onClick={() => {
+                        setMachines(prev => prev.filter(m => m.id !== machine.id));
+                        triggerNotice("Equipment removed from fleet.");
+                      }}
                       className="text-xs px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-medium transition-all"
                     >
                       Remove
@@ -818,12 +1473,12 @@ export default function AdminPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* TAB 4: CONSULTANT INQUIRIES                                               */}
+        {/* TAB: CONSULTANT INQUIRIES                                               */}
         {/* ========================================================================= */}
         {activeTab === "inquiries" && (
           <div className="space-y-4">
             <div>
-              <h3 className="text-lg font-bold text-white">Consultant Requests &amp; Leads</h3>
+              <h3 className="text-lg font-bold text-white">Consultant Leads &amp; Inquiries</h3>
               <p className="text-xs text-neutral-400">
                 Inquiries captured via the "Request Consultant" button with machine details pre-attached.
               </p>
@@ -871,99 +1526,10 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ========================================================================= */}
-        {/* TAB 5: KYC APPROVAL QUEUE                                                */}
-        {/* ========================================================================= */}
-        {activeTab === "kyc" && (
-          <div className="space-y-4">
-            <h3 className="text-lg font-bold text-white">Owner Document &amp; Business KYC Queue</h3>
-            <div className="grid grid-cols-1 gap-4">
-              {owners.map((owner) => (
-                <div key={owner.id} className="glass-panel p-6 rounded-3xl border border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-base font-bold text-white">{owner.businessName}</h4>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 border border-white/10 text-neutral-300">
-                        {owner.alias}
-                      </span>
-                    </div>
-                    <p className="text-xs text-neutral-400">
-                      Owner Contact: {owner.phone} • Status: {owner.status.toUpperCase()}
-                    </p>
-                    <div className="text-xs text-neutral-300 flex items-center gap-3">
-                      <span>GSTIN: <strong className="font-mono text-white">{owner.gstin || "Pending"}</strong></span>
-                      <span>PAN: <strong className="font-mono text-white">{owner.pan || "Pending"}</strong></span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    {owner.status === "pending_review" ? (
-                      <>
-                        <button
-                          onClick={() => handleApproveKyc(owner.id)}
-                          className="px-4 py-2 rounded-full bg-emerald-500 text-black font-bold text-xs hover:bg-emerald-400 transition-all flex items-center gap-1.5"
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Approve KYC</span>
-                        </button>
-                        <button
-                          onClick={() => handleRejectKyc(owner.id)}
-                          className="px-4 py-2 rounded-full bg-rose-500/20 text-rose-300 font-semibold text-xs hover:bg-rose-500/30 transition-all flex items-center gap-1.5"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                          <span>Reject</span>
-                        </button>
-                      </>
-                    ) : (
-                      <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Verified Partner</span>
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================================= */}
-        {/* TAB 6: AI MODERATION                                                     */}
-        {/* ========================================================================= */}
-        {activeTab === "moderation" && (
-          <div className="space-y-4">
-            <h3 className="text-lg font-bold text-white">AI Content Moderation &amp; Policy Intercepts</h3>
-            <div className="glass-panel p-6 rounded-3xl border border-white/[0.08] space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-2">
-                  <span className="font-bold text-white block">Feature 18: Profanity Filter</span>
-                  <p className="text-neutral-400">
-                    Status: <span className="text-emerald-400 font-semibold">Active Engine</span>. Abusive text, profanity, and offensive slang are automatically flagged and masked across forums.
-                  </p>
-                </div>
-                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-2">
-                  <span className="font-bold text-white block">Feature 19: Mobile Number Shield</span>
-                  <p className="text-neutral-400">
-                    Status: <span className="text-emerald-400 font-semibold">Enforced</span>. Strict 10-digit phone patterns are masked with [PHONE HIDDEN BY SYSTEM] to maintain platform transaction escrow.
-                  </p>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs">
-                <span className="font-semibold text-white">Recent Intercept Log:</span>
-                <div className="mt-2 text-neutral-400 font-mono text-[11px] space-y-1">
-                  <div>[14:12:08] Intercepted user phone string in Community Chat: +91 98******10 → Masked</div>
-                  <div>[11:05:43] Business verification check on GSTIN 07AAACT1234F1Z5 → Valid Format</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
       </main>
 
       {/* ========================================================================= */}
-      {/* MODAL: REGISTER NEW VEHICLE / MACHINE (FEATURE 1)                         */}
+      {/* MODAL: REGISTER VEHICLE (FEATURE 1)                                       */}
       {/* ========================================================================= */}
       {isAddMachineOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
@@ -1072,13 +1638,13 @@ export default function AdminPage() {
       )}
 
       {/* ========================================================================= */}
-      {/* MODAL: INTERACTIVE FEATURE PREVIEW & EXECUTION MODAL                     */}
+      {/* MODAL: SUBMIT QUOTE (FEATURE 4)                                           */}
       {/* ========================================================================= */}
-      {selectedFeature && (
+      {isSubmitQuoteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
           <div className="bg-[#121418] border border-white/15 rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-4 shadow-2xl relative">
             <button
-              onClick={() => setSelectedFeature(null)}
+              onClick={() => setIsSubmitQuoteModal(false)}
               className="absolute top-5 right-5 text-neutral-400 hover:text-white"
             >
               <X className="w-5 h-5" />
@@ -1086,39 +1652,134 @@ export default function AdminPage() {
 
             <div className="space-y-1">
               <span className="text-[10px] uppercase font-bold text-[#c5a880] tracking-wider">
-                {selectedFeature.category}
+                Feature 4: Submit Quotes
               </span>
-              <h3 className="text-lg font-bold text-white">{selectedFeature.title}</h3>
+              <h3 className="text-lg font-bold text-white">Submit Enterprise Hire Quote</h3>
             </div>
 
-            <p className="text-xs text-neutral-300 leading-relaxed">
-              {selectedFeature.description}
-            </p>
+            <form onSubmit={handleCreateQuote} className="space-y-3 text-xs">
+              <div>
+                <label className="text-neutral-300 block mb-1">Client Name / Project *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Larsen & Toubro Delhi Metro Package"
+                  value={quoteClient}
+                  onChange={(e) => setQuoteClient(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-neutral-500 focus:outline-none focus:border-[#c5a880]"
+                />
+              </div>
 
-            <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-xs space-y-2">
-              <span className="text-[11px] font-semibold text-white block">Feature Workflow Action:</span>
-              <p className="text-[11px] text-neutral-400">
-                Triggering this feature connects to the simulated vendor sub-system for "{selectedFeature.title}".
-              </p>
-            </div>
+              <div>
+                <label className="text-neutral-300 block mb-1">Equipment Quoted *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. 2x Tata Hitachi 20-Ton Excavators"
+                  value={quoteEquipment}
+                  onChange={(e) => setQuoteEquipment(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-neutral-500 focus:outline-none focus:border-[#c5a880]"
+                />
+              </div>
 
-            <div className="flex items-center gap-3 pt-2">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-neutral-300 block mb-1">Quoted Rate *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. ₹1,85,000 / mo"
+                    value={quoteRate}
+                    onChange={(e) => setQuoteRate(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-neutral-500 focus:outline-none focus:border-[#c5a880]"
+                  />
+                </div>
+                <div>
+                  <label className="text-neutral-300 block mb-1">Project Site</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Sohna Expressway"
+                    value={quoteSite}
+                    onChange={(e) => setQuoteSite(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-neutral-500 focus:outline-none focus:border-[#c5a880]"
+                  />
+                </div>
+              </div>
+
               <button
-                onClick={() => {
-                  triggerNotice(`Executed action: ${selectedFeature.actionLabel}!`);
-                  setSelectedFeature(null);
-                }}
-                className="flex-1 bg-white text-black font-bold text-xs py-2.5 rounded-full hover:bg-neutral-200 transition-all"
+                type="submit"
+                className="w-full bg-white text-black font-bold text-xs py-2.5 rounded-full hover:bg-neutral-200 transition-all flex items-center justify-center gap-1.5 shadow-md mt-4"
               >
-                Execute {selectedFeature.actionLabel}
+                <Send className="w-3.5 h-3.5" />
+                <span>Submit Official Quote</span>
               </button>
-              <button
-                onClick={() => setSelectedFeature(null)}
-                className="px-4 py-2.5 rounded-full border border-white/10 text-neutral-400 hover:text-white text-xs font-semibold"
-              >
-                Close
-              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* MODAL: CREATE SPARE PARTS RFQ (FEATURE 8)                                 */}
+      {/* ========================================================================= */}
+      {isRfqModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="bg-[#121418] border border-white/15 rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-4 shadow-2xl relative">
+            <button
+              onClick={() => setIsRfqModalOpen(false)}
+              className="absolute top-5 right-5 text-neutral-400 hover:text-white"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="space-y-1">
+              <span className="text-[10px] uppercase font-bold text-[#c5a880] tracking-wider">
+                Feature 8: Spare Parts RFQ
+              </span>
+              <h3 className="text-lg font-bold text-white">Broadcast Parts RFQ</h3>
             </div>
+
+            <form onSubmit={handleCreateRfq} className="space-y-3 text-xs">
+              <div>
+                <label className="text-neutral-300 block mb-1">Part Name &amp; OEM Part # *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Hydraulic Boom Cylinder Seal Kit (Part 43219)"
+                  value={rfqPartName}
+                  onChange={(e) => setRfqPartName(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-neutral-500 focus:outline-none focus:border-[#c5a880]"
+                />
+              </div>
+
+              <div>
+                <label className="text-neutral-300 block mb-1">Target Machine Model</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Tata Hitachi EX 200 LC"
+                  value={rfqMachine}
+                  onChange={(e) => setRfqMachine(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-neutral-500 focus:outline-none focus:border-[#c5a880]"
+                />
+              </div>
+
+              <div>
+                <label className="text-neutral-300 block mb-1">Quantity Needed</label>
+                <input
+                  type="text"
+                  value={rfqQuantity}
+                  onChange={(e) => setRfqQuantity(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-neutral-500 focus:outline-none focus:border-[#c5a880]"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-white text-black font-bold text-xs py-2.5 rounded-full hover:bg-neutral-200 transition-all flex items-center justify-center gap-1.5 shadow-md mt-4"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>Broadcast RFQ to Suppliers</span>
+              </button>
+            </form>
           </div>
         </div>
       )}

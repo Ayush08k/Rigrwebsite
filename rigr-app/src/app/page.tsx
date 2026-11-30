@@ -9,6 +9,7 @@ import { formatINR } from "@/lib/utils";
 import {
   ArrowRight,
   ChevronRight,
+  ChevronLeft,
   Phone,
   Mail,
   MapPin,
@@ -38,6 +39,21 @@ export default function HomePage() {
   const [selectedMachinesForConsult, setSelectedMachinesForConsult] = useState<Machine[]>([]);
   const [filterType, setFilterType] = useState<string>("All");
   const [visibleCount, setVisibleCount] = useState<number>(5);
+
+  // Slider scroll ref for horizontal slide
+  const sliderRef = React.useRef<HTMLDivElement>(null);
+
+  const slideLeft = () => {
+    if (sliderRef.current) {
+      sliderRef.current.scrollBy({ left: -320, behavior: "smooth" });
+    }
+  };
+
+  const slideRight = () => {
+    if (sliderRef.current) {
+      sliderRef.current.scrollBy({ left: 320, behavior: "smooth" });
+    }
+  };
 
   // Handler: Request Consultant for a single machine
   const handleRequestConsultantForMachine = (machine: Machine) => {
@@ -256,33 +272,59 @@ export default function HomePage() {
               </p>
             </div>
 
-            {/* Category Filter Pills */}
-            <div className="flex flex-wrap gap-1.5 self-start md:self-auto">
-              {["All", "Excavator", "Backhoe Loader", "Hydraulic Crane", "Motor Grader"].map((cat) => (
+            {/* Category Filter Pills & Sliding Arrow Controls */}
+            <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+              <div className="flex flex-wrap gap-1.5">
+                {["All", "Excavator", "Backhoe Loader", "Hydraulic Crane", "Motor Grader"].map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setFilterType(cat)}
+                    className={`text-xs px-3.5 py-1.5 rounded-full border transition-all ${
+                      filterType === cat
+                        ? "bg-white text-[#0c0d0f] font-semibold border-white"
+                        : "border-white/10 text-neutral-400 hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              {/* Slider Prev / Next Controls */}
+              <div className="flex items-center gap-1.5 ml-auto sm:ml-2">
                 <button
-                  key={cat}
-                  onClick={() => setFilterType(cat)}
-                  className={`text-xs px-3.5 py-1.5 rounded-full border transition-all ${
-                    filterType === cat
-                      ? "bg-white text-[#0c0d0f] font-semibold border-white"
-                      : "border-white/10 text-neutral-400 hover:text-white hover:bg-white/5"
-                  }`}
+                  type="button"
+                  onClick={slideLeft}
+                  className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-all shadow-md active:scale-95"
+                  title="Slide left"
                 >
-                  {cat}
+                  <ChevronLeft className="w-4 h-4" />
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={slideRight}
+                  className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-all shadow-md active:scale-95"
+                  title="Slide right"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Machinery Cards Grid (Initially showing up to 5 machines) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          {/* Machinery Cards in a Single Horizontal Sliding Line */}
+          <div
+            ref={sliderRef}
+            className="flex items-stretch gap-4 overflow-x-auto pb-3 pt-1 scroll-smooth no-scrollbar snap-x snap-mandatory"
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+          >
             {displayedMachines.map((machine) => {
               const isAlreadySelected = selectedMachinesForConsult.some(m => m.id === machine.id);
 
               return (
                 <div
                   key={machine.id}
-                  className="glass-panel card-hover-lift rounded-3xl overflow-hidden border border-white/[0.08] hover:border-[#c5a880]/40 transition-all flex flex-col justify-between bg-[#14171d]"
+                  className="w-[280px] sm:w-[300px] shrink-0 snap-start glass-panel card-hover-lift rounded-3xl overflow-hidden border border-white/[0.08] hover:border-[#c5a880]/40 transition-all flex flex-col justify-between bg-[#14171d]"
                 >
                   <div>
                     {/* Machine Photo */}
@@ -310,7 +352,7 @@ export default function HomePage() {
                     <div className="p-4 space-y-2.5">
                       <div className="flex items-start justify-between gap-1">
                         <div>
-                          <h4 className="text-xs sm:text-sm font-bold text-white leading-snug">
+                          <h4 className="text-xs sm:text-sm font-bold text-white leading-snug truncate max-w-[190px]">
                             {machine.makeModel}
                           </h4>
                           <span className="text-[10px] text-neutral-400 flex items-center gap-1 mt-0.5">
@@ -328,7 +370,7 @@ export default function HomePage() {
                         <span className="font-bold text-white">{formatINR(machine.monthlyRate)}</span>
                       </div>
 
-                      <div className="text-[10px] text-neutral-400">
+                      <div className="text-[10px] text-neutral-400 truncate">
                         <strong>Spec:</strong> {machine.capacity}
                       </div>
                     </div>
@@ -350,7 +392,7 @@ export default function HomePage() {
             })}
           </div>
 
-          {/* Show More Button (Only visible if not all machines are already displayed) */}
+          {/* Show More Button at the end (Only visible if not all machines are already displayed) */}
           {hasMoreMachines && (
             <div className="flex justify-center pt-2">
               <button
@@ -359,7 +401,7 @@ export default function HomePage() {
                 className="bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-xs px-6 py-2.5 rounded-full transition-all flex items-center gap-2 hover:border-[#c5a880]/40 shadow-lg"
               >
                 <span>Show More Machines</span>
-                <ChevronRight className="w-3.5 h-3.5 rotate-90" />
+                <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
           )}

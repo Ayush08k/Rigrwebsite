@@ -142,15 +142,11 @@ export default function AuthPage() {
     }
   };
 
-  // Handle Login Submission
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!loginEmail || !loginPassword) {
-      setLoginError("Please enter both email and password");
-      return;
-    }
+  // Handle Login Submission (bypassed: clicking login will directly sign in to site/admin)
+  const handleLogin = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     setLoginError("");
-    // Redirect to Admin Console
+    // Direct bypass: redirect to Admin / Fleet Console
     router.push("/admin");
   };
 
@@ -270,10 +266,9 @@ export default function AuthPage() {
                   <Mail className="w-4 h-4 text-neutral-500 absolute left-3.5 top-3" />
                   <input
                     type="email"
-                    required
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="partner@fleet.in"
+                    placeholder="partner@fleet.in (or click Sign In)"
                     className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#c5a880]"
                   />
                 </div>
@@ -296,10 +291,9 @@ export default function AuthPage() {
                   <Lock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-3" />
                   <input
                     type={showLoginPassword ? "text" : "password"}
-                    required
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
-                    placeholder="••••••••"
+                    placeholder="•••••••• (optional)"
                     className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-10 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#c5a880]"
                   />
                   <button

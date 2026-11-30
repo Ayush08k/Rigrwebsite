@@ -280,15 +280,64 @@ export function ContactModal({
             </div>
           </form>
         ) : (
-          <div className="text-center py-6 space-y-3">
-            <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-7 h-7" />
+          <div className="text-center py-8 space-y-4 relative overflow-hidden">
+            {/* Animated Celebration Container with Ring Pulse and Floating Sparkles */}
+            <div className="relative w-24 h-24 mx-auto flex items-center justify-center">
+              
+              {/* Outer expanding energy rings */}
+              <div className="absolute inset-0 rounded-full border-2 border-emerald-400/40 animate-ring-expand" />
+              <div className="absolute inset-2 rounded-full border border-[#c5a880]/30 animate-ping opacity-30" />
+              <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-emerald-500/20 via-[#c5a880]/15 to-transparent blur-md" />
+
+              {/* Floating Sparkles around the check icon */}
+              <div className="absolute -top-1 -right-1 text-[#c5a880] animate-sparkle-1">
+                <Sparkles className="w-5 h-5 fill-current drop-shadow-[0_0_8px_rgba(197,168,128,0.8)]" />
+              </div>
+              <div className="absolute -bottom-2 -left-2 text-emerald-400 animate-sparkle-2">
+                <Sparkles className="w-4 h-4 fill-current drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+              </div>
+              <div className="absolute top-2 -left-3 text-[#c5a880] animate-sparkle-3">
+                <Sparkles className="w-3.5 h-3.5 fill-current" />
+              </div>
+              <div className="absolute -bottom-1 right-2 text-amber-300 animate-sparkle-4">
+                <Sparkles className="w-3 h-3 fill-current" />
+              </div>
+
+              {/* Core animated checkmark disc */}
+              <div className="relative w-16 h-16 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 text-black flex items-center justify-center shadow-[0_0_25px_rgba(16,185,129,0.5)] animate-check-pop">
+                <CheckCircle2 className="w-9 h-9 stroke-[2.5]" />
+              </div>
             </div>
-            <h4 className="text-base font-bold text-white">Consultant Request Logged</h4>
-            <p className="text-xs text-neutral-300 max-w-sm mx-auto leading-relaxed">
-              Thank you, <strong>{name}</strong>! We have received your inquiry for <strong>{companyName}</strong>
-              {selectedMachines.length > 0 && ` regarding ${selectedMachines.map(m => m.makeModel).join(", ")}`}. Our commercial deployment team will reach out to you within 2 business hours.
-            </p>
+
+            <div className="space-y-1.5 animate-fade-slide">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">
+                <Sparkles className="w-3 h-3" />
+                <span>Verified Deployment Inquiry</span>
+              </div>
+              <h4 className="text-xl font-bold text-white tracking-tight">
+                Consultant Request Received!
+              </h4>
+              <p className="text-xs text-neutral-300 max-w-sm mx-auto leading-relaxed pt-1">
+                Thank you, <strong className="text-white">{name}</strong>! We have attached your inquiry for{" "}
+                <strong className="text-[#c5a880]">{companyName}</strong>
+                {selectedMachines.length > 0 && (
+                  <span> regarding <strong className="text-white">{selectedMachines.map(m => m.makeModel).join(", ")}</strong></span>
+                )}.
+              </p>
+              <p className="text-[11px] text-neutral-400 max-w-xs mx-auto">
+                Our heavy commercial coordinator will contact you at <span className="text-white font-mono">{number}</span> within 2 hours.
+              </p>
+            </div>
+
+            <div className="pt-3">
+              <button
+                type="button"
+                onClick={handleClose}
+                className="bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-xs px-6 py-2 rounded-full transition-all"
+              >
+                Close &amp; Return to Listings
+              </button>
+            </div>
           </div>
         )}
       </div>

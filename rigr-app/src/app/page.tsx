@@ -37,6 +37,7 @@ export default function HomePage() {
   const [machinesList, setMachinesList] = useState<Machine[]>(INITIAL_MACHINES);
   const [selectedMachinesForConsult, setSelectedMachinesForConsult] = useState<Machine[]>([]);
   const [filterType, setFilterType] = useState<string>("All");
+  const [visibleCount, setVisibleCount] = useState<number>(5);
 
   // Handler: Request Consultant for a single machine
   const handleRequestConsultantForMachine = (machine: Machine) => {
@@ -64,6 +65,10 @@ export default function HomePage() {
   const filteredMachines = filterType === "All"
     ? machinesList
     : machinesList.filter(m => m.equipmentType === filterType);
+
+  // Machines displayed on screen limited by visibleCount (initially 5)
+  const displayedMachines = filteredMachines.slice(0, visibleCount);
+  const hasMoreMachines = visibleCount < filteredMachines.length;
 
   return (
     <div className="min-h-screen bg-[#0c0d0f] text-[#f3f4f6] font-sans selection:bg-[#c5a880]/30 selection:text-white pb-12">
@@ -113,15 +118,13 @@ export default function HomePage() {
             {/* Action Buttons & Contact CTA - Centered flow on mobile, split positions on Desktop */}
             <div className="absolute bottom-20 sm:bottom-8 left-0 right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-20 flex flex-col sm:flex-row items-center justify-center gap-2.5 px-4 animate-fade-slide-delay-2">
               <div className="flex items-center gap-2">
-                <a
-                  href="#projects"
-                  className="flex items-center gap-2 bg-white text-[#0c0d0f] text-xs font-semibold pl-4 sm:pl-5 pr-1.5 sm:pr-2 py-1.5 sm:py-2 rounded-full hover:bg-neutral-200 transition-all shadow-xl group animate-glow-pill"
+                <button
+                  type="button"
+                  onClick={() => setContactModalOpen(true)}
+                  className="flex items-center justify-center bg-white text-[#0c0d0f] text-xs font-semibold px-6 sm:px-7 py-2.5 sm:py-3 rounded-full hover:bg-neutral-200 transition-all shadow-xl group animate-glow-pill cursor-pointer"
                 >
-                  <span>View Projects</span>
-                  <div className="w-5 sm:w-6 h-5 sm:h-6 rounded-full bg-[#0c0d0f] flex items-center justify-center text-white group-hover:rotate-45 transition-transform duration-300">
-                    <ArrowUpRight className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
-                  </div>
-                </a>
+                  <span>Contact Now</span>
+                </button>
 
                 {/* Mobile Quick Contact Pill */}
                 <button
@@ -135,21 +138,21 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* 3 Metric Cards - Horizontal Glass Strip on Mobile, Stacked on Desktop */}
-            <div className="absolute bottom-4 sm:bottom-8 left-4 right-4 sm:left-auto sm:right-8 md:right-10 flex sm:flex-col justify-center sm:justify-end gap-1.5 sm:gap-2 z-20 text-center sm:text-right animate-fade-slide-delay-3">
-              <div className="glass-panel-subtle flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl border border-white/10">
-                <div className="text-sm sm:text-lg md:text-xl font-bold text-white leading-none">25+</div>
-                <div className="text-[7.5px] sm:text-[8px] text-neutral-400 uppercase tracking-wider mt-0.5">Years Exp</div>
+            {/* 3 Metric Cards - Horizontal Glass Strip on Mobile, Stacked on Desktop with increased size strictly on desktop */}
+            <div className="absolute bottom-4 sm:bottom-8 left-4 right-4 sm:left-auto sm:right-8 md:right-10 flex sm:flex-col justify-center sm:justify-end gap-1.5 sm:gap-2.5 lg:gap-3 z-20 text-center sm:text-right animate-fade-slide-delay-3">
+              <div className="glass-panel-subtle flex-1 sm:flex-initial px-2.5 sm:px-4 lg:px-6 py-1.5 sm:py-3 lg:py-3.5 rounded-xl sm:rounded-2xl border border-white/10 shadow-lg min-w-0 sm:min-w-[140px] lg:min-w-[170px]">
+                <div className="text-sm sm:text-lg md:text-2xl lg:text-3xl font-black text-white leading-none">25+</div>
+                <div className="text-[7.5px] sm:text-[9px] lg:text-[10px] text-neutral-300 font-medium uppercase tracking-wider mt-0.5 sm:mt-1">Years Experience</div>
               </div>
 
-              <div className="glass-panel-subtle flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl border border-white/10">
-                <div className="text-sm sm:text-lg md:text-xl font-bold text-white leading-none">250+</div>
-                <div className="text-[7.5px] sm:text-[8px] text-neutral-400 uppercase tracking-wider mt-0.5">Projects</div>
+              <div className="glass-panel-subtle flex-1 sm:flex-initial px-2.5 sm:px-4 lg:px-6 py-1.5 sm:py-3 lg:py-3.5 rounded-xl sm:rounded-2xl border border-white/10 shadow-lg min-w-0 sm:min-w-[140px] lg:min-w-[170px]">
+                <div className="text-sm sm:text-lg md:text-2xl lg:text-3xl font-black text-white leading-none">250+</div>
+                <div className="text-[7.5px] sm:text-[9px] lg:text-[10px] text-neutral-300 font-medium uppercase tracking-wider mt-0.5 sm:mt-1">Projects Done</div>
               </div>
 
-              <div className="glass-panel-subtle flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl border border-white/10">
-                <div className="text-xs sm:text-xs font-bold text-white leading-none">Ambala</div>
-                <div className="text-[7.5px] sm:text-[8px] text-neutral-400 uppercase tracking-wider mt-0.5">Haryana</div>
+              <div className="glass-panel-subtle flex-1 sm:flex-initial px-2.5 sm:px-4 lg:px-6 py-1.5 sm:py-3 lg:py-3.5 rounded-xl sm:rounded-2xl border border-white/10 shadow-lg min-w-0 sm:min-w-[140px] lg:min-w-[170px]">
+                <div className="text-xs sm:text-base md:text-lg lg:text-xl font-bold text-white leading-none">Ambala</div>
+                <div className="text-[7.5px] sm:text-[9px] lg:text-[10px] text-neutral-300 font-medium uppercase tracking-wider mt-0.5 sm:mt-1">Haryana, India</div>
               </div>
             </div>
 
@@ -271,9 +274,9 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Machinery Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {filteredMachines.map((machine) => {
+          {/* Machinery Cards Grid (Initially showing up to 5 machines) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+            {displayedMachines.map((machine) => {
               const isAlreadySelected = selectedMachinesForConsult.some(m => m.id === machine.id);
 
               return (
@@ -346,6 +349,20 @@ export default function HomePage() {
               );
             })}
           </div>
+
+          {/* Show More Button (Only visible if not all machines are already displayed) */}
+          {hasMoreMachines && (
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + 5)}
+                className="bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-xs px-6 py-2.5 rounded-full transition-all flex items-center gap-2 hover:border-[#c5a880]/40 shadow-lg"
+              >
+                <span>Show More Machines</span>
+                <ChevronRight className="w-3.5 h-3.5 rotate-90" />
+              </button>
+            </div>
+          )}
 
           {/* Bottom Prompt Bar */}
           <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-neutral-400">

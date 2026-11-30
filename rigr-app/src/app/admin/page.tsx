@@ -717,9 +717,6 @@ export default function AdminPage() {
                 className="glass-panel p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-white/[0.08] flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-[11px] sm:text-xs scroll-smooth flex-1 no-scrollbar"
                 style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
               >
-                <span className="text-[10px] sm:text-[11px] font-bold text-[#c5a880] uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
-                  <Filter className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> Jump to:
-                </span>
                 {[
                   { label: "All Sections", id: "all" },
                   { label: "List Machines", id: "feat-1" },

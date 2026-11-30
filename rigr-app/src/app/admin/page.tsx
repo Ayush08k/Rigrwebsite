@@ -23,6 +23,7 @@ import {
   ExternalLink,
   Lock,
   ChevronRight,
+  ChevronLeft,
   Shield,
   Sparkles,
   Plus,
@@ -59,8 +60,26 @@ export default function AdminPage() {
   // Filter inside the features section
   const [selectedFeatureTab, setSelectedFeatureTab] = useState<string>("all");
 
+  // Scroll ref for horizontal jump navigation
+  const jumpBarRef = React.useRef<HTMLDivElement>(null);
+
+  const scrollJumpBarLeft = () => {
+    if (jumpBarRef.current) {
+      jumpBarRef.current.scrollBy({ left: -260, behavior: "smooth" });
+    }
+  };
+
+  const scrollJumpBarRight = () => {
+    if (jumpBarRef.current) {
+      jumpBarRef.current.scrollBy({ left: 260, behavior: "smooth" });
+    }
+  };
+
   const [owners, setOwners] = useState<Owner[]>(INITIAL_OWNERS);
   const [machines, setMachines] = useState<Machine[]>(INITIAL_MACHINES);
+
+  // Status Confirmation Modal State
+  const [statusConfirmMachine, setStatusConfirmMachine] = useState<Machine | null>(null);
 
   // Modal State for adding new machine / vehicle (Feature 1)
   const [isAddMachineOpen, setIsAddMachineOpen] = useState(false);
@@ -430,12 +449,34 @@ export default function AdminPage() {
     triggerNotice(`Successfully listed ${created.makeModel} into Live Fleet!`);
   };
 
-  // Toggle machine availability (Feature 2)
-  const toggleMachineAvailability = (machineId: string) => {
+  // Trigger confirmation modal for machine availability toggle
+  const requestToggleMachineAvailability = (machine: Machine) => {
+    setStatusConfirmMachine(machine);
+  };
+
+  // Confirm and apply status change
+  const confirmToggleStatus = () => {
+    if (!statusConfirmMachine) return;
+    const targetId = statusConfirmMachine.id;
+    const newStatus = !statusConfirmMachine.isAvailable;
+
     setMachines(prev =>
-      prev.map(m => (m.id === machineId ? { ...m, isAvailable: !m.isAvailable } : m))
+      prev.map(m => (m.id === targetId ? { ...m, isAvailable: newStatus } : m))
     );
-    triggerNotice("Machine operating status updated!");
+    setStatusConfirmMachine(null);
+    triggerNotice(
+      `Machine "${statusConfirmMachine.makeModel}" status changed to ${
+        newStatus ? "Available for Deployment" : "Booked / Rented"
+      }!`
+    );
+  };
+
+  // Legacy fallback toggle if needed
+  const toggleMachineAvailability = (machineId: string) => {
+    const target = machines.find(m => m.id === machineId);
+    if (target) {
+      requestToggleMachineAvailability(target);
+    }
   };
 
   // Submit quote handler (Feature 4)
@@ -540,71 +581,73 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-[#0c0d0f] text-[#f3f4f6]">
       {/* Top Admin Nav */}
-      <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-[#0c0d0f]/95 border-b border-white/[0.08] px-6 lg:px-12 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-[#c5a880] flex items-center justify-center font-bold text-[#0c0d0f] text-xs">
+      <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-[#0c0d0f]/95 border-b border-white/[0.08] px-4 sm:px-6 lg:px-12 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <Link href="/" className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#c5a880] flex items-center justify-center font-bold text-[#0c0d0f] text-xs">
               R
             </div>
-            <span className="font-display text-base font-bold tracking-[0.25em] text-white">
+            <span className="font-display text-sm sm:text-base font-bold tracking-[0.2em] sm:tracking-[0.25em] text-white">
               R I G R
             </span>
           </Link>
-          <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 font-semibold">
-            ADMIN &amp; FLEET CONSOLE
+          <span className="text-[9px] sm:text-[11px] font-mono px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 font-semibold truncate">
+            ADMIN CONSOLE
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <button
             onClick={() => setIsAddMachineOpen(true)}
-            className="bg-white text-[#0c0d0f] font-bold text-xs px-3.5 py-1.5 rounded-full hover:bg-neutral-200 transition-all flex items-center gap-1.5 shadow-md"
+            className="bg-white text-[#0c0d0f] font-bold text-[11px] sm:text-xs px-2.5 sm:px-3.5 py-1.5 rounded-full hover:bg-neutral-200 transition-all flex items-center gap-1 shadow-md"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>List Vehicle</span>
+            <Plus className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
+            <span className="hidden xs:inline sm:inline">List Vehicle</span>
+            <span className="inline xs:hidden sm:hidden">Add</span>
           </button>
           <Link
             href="/"
-            className="text-xs text-neutral-400 hover:text-white flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/5 hover:border-white/10"
+            className="text-[11px] sm:text-xs text-neutral-400 hover:text-white flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg border border-white/5 hover:border-white/10"
           >
-            <span>Exit to Site</span>
+            <span className="hidden sm:inline">Exit to Site</span>
+            <span className="inline sm:hidden">Exit</span>
             <ExternalLink className="w-3 h-3" />
           </Link>
         </div>
       </header>
 
       {/* Main Container */}
-      <main className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-10 space-y-6">
+      <main className="max-w-7xl mx-auto p-3 sm:p-6 lg:p-10 space-y-4 sm:space-y-6">
         
         {/* Notice Toast */}
         {adminNotice && (
-          <div className="bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 p-4 rounded-2xl flex items-center gap-3 text-xs shadow-lg animate-fade-slide">
+          <div className="bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 p-3 sm:p-4 rounded-2xl flex items-center gap-2.5 sm:gap-3 text-xs shadow-lg animate-fade-slide">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span className="font-medium">{adminNotice}</span>
+            <span className="font-medium text-[11px] sm:text-xs">{adminNotice}</span>
           </div>
         )}
 
         {/* Console Header Banner */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 glass-panel p-6 rounded-3xl border border-white/[0.08]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 glass-panel p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/[0.08]">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] uppercase font-bold tracking-widest text-[#c5a880]">
+              <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-widest text-[#c5a880]">
                 Vendor &amp; Fleet Operations
               </span>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-white tracking-tight">
               Equipment Operations &amp; Control Center
             </h1>
-            <p className="text-xs text-neutral-400 max-w-2xl">
+            <p className="text-[11px] sm:text-xs text-neutral-400 max-w-2xl">
               Each section below represents a live, operational capability of the RIGR Owner platform complete with real data, interactive tools, and management queues.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 pt-1 md:pt-0">
             <button
               onClick={() => setIsAddMachineOpen(true)}
-              className="bg-gradient-to-r from-[#c5a880] to-[#b09268] text-[#0c0d0f] font-bold text-xs px-5 py-2.5 rounded-full hover:brightness-110 transition-all flex items-center gap-2 shadow-lg"
+              className="w-full sm:w-auto justify-center bg-gradient-to-r from-[#c5a880] to-[#b09268] text-[#0c0d0f] font-bold text-xs px-4 sm:px-5 py-2 sm:py-2.5 rounded-full hover:brightness-110 transition-all flex items-center gap-2 shadow-lg"
             >
               <Truck className="w-4 h-4" />
               <span>Register New Vehicle</span>
@@ -613,40 +656,40 @@ export default function AdminPage() {
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] pb-3">
+        <div className="flex items-center gap-1.5 sm:gap-2 border-b border-white/[0.08] pb-2.5 sm:pb-3 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab("features")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold shrink-0 transition-all ${
               activeTab === "features"
                 ? "bg-white text-[#0c0d0f] shadow-md"
                 : "text-neutral-400 hover:text-white hover:bg-white/5"
             }`}
           >
-            <Sparkles className="w-4 h-4 text-[#c5a880]" />
-            <span>Interactive Features (Sections &amp; Data)</span>
+            <Sparkles className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-[#c5a880]" />
+            <span>Interactive Features</span>
           </button>
 
           <button
             onClick={() => setActiveTab("machines")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold shrink-0 transition-all ${
               activeTab === "machines"
                 ? "bg-white text-[#0c0d0f] shadow-md"
                 : "text-neutral-400 hover:text-white hover:bg-white/5"
             }`}
           >
-            <Truck className="w-4 h-4" />
-            <span>Live Fleet &amp; Machines ({machines.length})</span>
+            <Truck className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
+            <span>Live Fleet ({machines.length})</span>
           </button>
 
           <button
             onClick={() => setActiveTab("inquiries")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold shrink-0 transition-all ${
               activeTab === "inquiries"
                 ? "bg-white text-[#0c0d0f] shadow-md"
                 : "text-neutral-400 hover:text-white hover:bg-white/5"
             }`}
           >
-            <PhoneCall className="w-4 h-4" />
+            <PhoneCall className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
             <span>Consultant Leads ({inquiries.length})</span>
           </button>
         </div>
@@ -657,75 +700,101 @@ export default function AdminPage() {
         {activeTab === "features" && (
           <div className="space-y-10">
 
-            {/* Quick Feature Jump Navigation Bar */}
-            <div className="glass-panel p-4 rounded-2xl border border-white/[0.08] flex items-center gap-2 overflow-x-auto text-xs">
-              <span className="text-[11px] font-bold text-[#c5a880] uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
-                <Filter className="w-3.5 h-3.5" /> Jump to:
-              </span>
-              {[
-                { label: "All Sections", id: "all" },
-                { label: "1. List Machines", id: "feat-1" },
-                { label: "2. Machine Status", id: "feat-2" },
-                { label: "4. Submit Quotes", id: "feat-4" },
-                { label: "5. Quote History", id: "feat-5" },
-                { label: "7. Maintenance Data", id: "feat-7" },
-                { label: "8. Spare Parts RFQ", id: "feat-8" },
-                { label: "9. Unused Spares", id: "feat-9" },
-                { label: "10. Parts Manuals", id: "feat-10" },
-                { label: "11. Service Centres", id: "feat-11" },
-                { label: "12. Expert Help", id: "feat-12" },
-                { label: "13. Shared Transport", id: "feat-13" },
-                { label: "17. Community", id: "feat-17" },
-                { label: "22. Lessons", id: "feat-22" },
-              ].map(item => (
-                <button
-                  key={item.id}
-                  onClick={() => setSelectedFeatureTab(item.id)}
-                  className={`px-3 py-1.5 rounded-full shrink-0 transition-all font-medium ${
-                    selectedFeatureTab === item.id
-                      ? "bg-[#c5a880] text-black font-bold"
-                      : "bg-white/5 hover:bg-white/10 text-neutral-300"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
+            {/* Quick Feature Jump Navigation Bar with Visible Sliding Arrow Buttons */}
+            <div className="relative flex items-center gap-1.5 sm:gap-2">
+              {/* Left Arrow Button */}
+              <button
+                type="button"
+                onClick={scrollJumpBarLeft}
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-white text-neutral-300 hover:text-black border border-white/15 flex items-center justify-center shrink-0 transition-all shadow-lg active:scale-95"
+                title="Slide jump options left"
+              >
+                <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              </button>
+
+              <div
+                ref={jumpBarRef}
+                className="glass-panel p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-white/[0.08] flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-[11px] sm:text-xs scroll-smooth flex-1 no-scrollbar"
+                style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+              >
+                <span className="text-[10px] sm:text-[11px] font-bold text-[#c5a880] uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
+                  <Filter className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> Jump to:
+                </span>
+                {[
+                  { label: "All Sections", id: "all" },
+                  { label: "List Machines", id: "feat-1" },
+                  { label: "Machine Status", id: "feat-2" },
+                  { label: "Submit Quotes", id: "feat-4" },
+                  { label: "Quote History", id: "feat-5" },
+                  { label: "Maintenance Data", id: "feat-7" },
+                  { label: "Spare Parts RFQ", id: "feat-8" },
+                  { label: "Unused Spares", id: "feat-9" },
+                  { label: "Parts Manuals", id: "feat-10" },
+                  { label: "Service Centres", id: "feat-11" },
+                  { label: "Expert Help", id: "feat-12" },
+                  { label: "Shared Transport", id: "feat-13" },
+                  { label: "Community", id: "feat-17" },
+                  { label: "Equipment Lessons", id: "feat-22" },
+                ].map(item => (
+                  <button
+                    key={item.id}
+                    onClick={() => setSelectedFeatureTab(item.id)}
+                    className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full shrink-0 transition-all font-medium text-[11px] sm:text-xs ${
+                      selectedFeatureTab === item.id
+                        ? "bg-[#c5a880] text-black font-bold shadow-md"
+                        : "bg-white/5 hover:bg-white/10 text-neutral-300"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Right Arrow Button */}
+              <button
+                type="button"
+                onClick={scrollJumpBarRight}
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-white text-neutral-300 hover:text-black border border-white/15 flex items-center justify-center shrink-0 transition-all shadow-lg active:scale-95"
+                title="Slide jump options right"
+              >
+                <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              </button>
             </div>
 
             {/* =================================================================== */}
             {/* FEATURE 1 & 2: LIST MACHINES & REAL-TIME MACHINE STATUS             */}
             {/* =================================================================== */}
             {(selectedFeatureTab === "all" || selectedFeatureTab === "feat-1" || selectedFeatureTab === "feat-2") && (
-              <section id="feat-1" className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/[0.08] space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+              <section id="feat-1" className="glass-panel p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-3xl border border-white/[0.08] space-y-4 sm:space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-4 border-b border-white/[0.08]">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
-                        Feature 1 &amp; Feature 2
+                      <span className="text-[9px] sm:text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
+                        Equipment Management
                       </span>
-                      <span className="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold">
+                      <span className="text-[8px] sm:text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold">
                         Live Fleet Active
                       </span>
                     </div>
-                    <h2 className="text-xl font-bold text-white">1. List Machines &amp; 2. Machine Status Management</h2>
-                    <p className="text-xs text-neutral-400">
+                    <h2 className="text-lg sm:text-xl font-bold text-white">List Machines &amp; Machine Status Management</h2>
+                    <p className="text-[11px] sm:text-xs text-neutral-400">
                       Owners can add, register, and monitor current status (Available, Rented, In-Transit) of each commercial vehicle.
                     </p>
                   </div>
 
                   <button
                     onClick={() => setIsAddMachineOpen(true)}
-                    className="bg-white text-black font-bold text-xs px-4 py-2.5 rounded-full hover:bg-neutral-200 transition-all flex items-center gap-2 self-start sm:self-auto shadow-md"
+                    className="w-full sm:w-auto justify-center bg-white text-black font-bold text-xs px-4 py-2 sm:py-2.5 rounded-full hover:bg-neutral-200 transition-all flex items-center gap-2 shadow-md"
                   >
                     <Plus className="w-4 h-4" />
-                    <span>List New Vehicle / Machine</span>
+                    <span>List New Vehicle</span>
                   </button>
                 </div>
 
                 {/* Machines Data Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
                   {machines.slice(0, 6).map((m) => (
-                    <div key={m.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-3">
+                    <div key={m.id} className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] uppercase font-mono text-[#c5a880] font-semibold">
                           {m.equipmentType}
@@ -745,15 +814,15 @@ export default function AdminPage() {
                         <div className="w-12 h-12 rounded-xl overflow-hidden bg-neutral-900 shrink-0">
                           <img src={m.photos[0]} alt={m.makeModel} className="w-full h-full object-cover" />
                         </div>
-                        <div>
-                          <h4 className="text-sm font-bold text-white">{m.makeModel}</h4>
-                          <span className="text-xs text-neutral-400">{m.location}</span>
+                        <div className="overflow-hidden">
+                          <h4 className="text-xs sm:text-sm font-bold text-white truncate">{m.makeModel}</h4>
+                          <span className="text-[11px] sm:text-xs text-neutral-400 truncate block">{m.location}</span>
                         </div>
                       </div>
 
                       <div className="flex items-center justify-between text-xs text-neutral-300 pt-1">
                         <span>Rate: <strong className="text-white">₹{m.monthlyRate?.toLocaleString("en-IN")}/mo</strong></span>
-                        <span>Spec: <strong className="text-white">{m.capacity}</strong></span>
+                        <span className="truncate max-w-[120px] text-right">Spec: <strong className="text-white">{m.capacity}</strong></span>
                       </div>
 
                       <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between">
@@ -775,35 +844,35 @@ export default function AdminPage() {
             {/* FEATURE 4 & 5: SUBMIT QUOTES & QUOTE HISTORY PIPELINE               */}
             {/* =================================================================== */}
             {(selectedFeatureTab === "all" || selectedFeatureTab === "feat-4" || selectedFeatureTab === "feat-5") && (
-              <section id="feat-4" className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/[0.08] space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+              <section id="feat-4" className="glass-panel p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-3xl border border-white/[0.08] space-y-4 sm:space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-4 border-b border-white/[0.08]">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
-                        Feature 4 &amp; Feature 5
+                      <span className="text-[9px] sm:text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
+                        Quotes &amp; Proposals
                       </span>
-                      <span className="text-[9px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full font-semibold">
+                      <span className="text-[8px] sm:text-[9px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full font-semibold">
                         Bidding Engine
                       </span>
                     </div>
-                    <h2 className="text-xl font-bold text-white">4. Submit Quotes &amp; 5. Quote History Pipeline</h2>
-                    <p className="text-xs text-neutral-400">
+                    <h2 className="text-lg sm:text-xl font-bold text-white">Submit Quotes &amp; Quote History Pipeline</h2>
+                    <p className="text-[11px] sm:text-xs text-neutral-400">
                       Submit competitive hire quotations against corporate inquiries, monitor quotation pipelines, and track wins.
                     </p>
                   </div>
 
                   <button
                     onClick={() => setIsSubmitQuoteModal(true)}
-                    className="bg-[#c5a880] text-black font-bold text-xs px-4 py-2.5 rounded-full hover:brightness-110 transition-all flex items-center gap-2 self-start sm:self-auto shadow-md"
+                    className="w-full sm:w-auto justify-center bg-[#c5a880] text-black font-bold text-xs px-4 py-2 sm:py-2.5 rounded-full hover:brightness-110 transition-all flex items-center gap-2 shadow-md"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>Submit New Enterprise Quote</span>
                   </button>
                 </div>
 
-                {/* Quotes Table Data */}
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                {/* Quotes Table Data with Mobile Horizontal Scroll Indicator */}
+                <div className="overflow-x-auto -mx-1 sm:mx-0">
+                  <table className="w-full text-left text-xs min-w-[620px]">
                     <thead className="border-b border-white/[0.08] text-neutral-400">
                       <tr>
                         <th className="py-2.5 px-3">Quote ID</th>
@@ -847,29 +916,29 @@ export default function AdminPage() {
             {/* FEATURE 7: MAINTENANCE DATA & ENGINE LOGS                            */}
             {/* =================================================================== */}
             {(selectedFeatureTab === "all" || selectedFeatureTab === "feat-7") && (
-              <section id="feat-7" className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/[0.08] space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+              <section id="feat-7" className="glass-panel p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-3xl border border-white/[0.08] space-y-4 sm:space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-4 border-b border-white/[0.08]">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
-                        Feature 7
+                      <span className="text-[9px] sm:text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
+                        Maintenance &amp; Diagnostics
                       </span>
-                      <span className="text-[9px] bg-purple-500/10 text-purple-400 border border-purple-500/20 px-2 py-0.5 rounded-full font-semibold">
+                      <span className="text-[8px] sm:text-[9px] bg-purple-500/10 text-purple-400 border border-purple-500/20 px-2 py-0.5 rounded-full font-semibold">
                         Health Telematics
                       </span>
                     </div>
-                    <h2 className="text-xl font-bold text-white">7. Maintenance Data &amp; Equipment Service Logs</h2>
-                    <p className="text-xs text-neutral-400">
+                    <h2 className="text-lg sm:text-xl font-bold text-white">Maintenance Data &amp; Equipment Service Logs</h2>
+                    <p className="text-[11px] sm:text-xs text-neutral-400">
                       Track operating hours, overhaul records, and certified technician sign-offs for complete fleet reliability.
                     </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
                   {maintenanceRecords.map((m) => (
-                    <div key={m.id} className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-3">
+                    <div key={m.id} className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.06] space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-white">{m.machine}</span>
+                        <span className="text-xs font-bold text-white truncate max-w-[170px]">{m.machine}</span>
                         <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 border border-white/10 text-neutral-300">
                           {m.hours}
                         </span>
@@ -900,13 +969,13 @@ export default function AdminPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
-                        Feature 8
+                        Procurement &amp; Parts
                       </span>
                       <span className="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold">
                         Procurement Broadcast
                       </span>
                     </div>
-                    <h2 className="text-xl font-bold text-white">8. Spare Parts RFQ Broadcast Engine</h2>
+                    <h2 className="text-xl font-bold text-white">Spare Parts RFQ Broadcast Engine</h2>
                     <p className="text-xs text-neutral-400">
                       Send out requests for quotation for critical breakdown parts and receive competing quotes from verified distributors.
                     </p>
@@ -963,13 +1032,13 @@ export default function AdminPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
-                        Feature 9
+                        Surplus Spares
                       </span>
                       <span className="text-[9px] bg-amber-500/10 text-amber-300 border border-amber-500/20 px-2 py-0.5 rounded-full font-semibold">
                         Peer Inventory
                       </span>
                     </div>
-                    <h2 className="text-xl font-bold text-white">9. Unused Spares Inventory (Peer-to-Peer Trading)</h2>
+                    <h2 className="text-xl font-bold text-white">Unused Spares Inventory (Peer-to-Peer Trading)</h2>
                     <p className="text-xs text-neutral-400">
                       List surplus parts, valves, filters, and hydraulics so other fleet owners can buy at discounted rates.
                     </p>
@@ -1021,13 +1090,13 @@ export default function AdminPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
-                        Feature 10
+                        Technical Library
                       </span>
                       <span className="text-[9px] bg-blue-500/10 text-blue-300 border border-blue-500/20 px-2 py-0.5 rounded-full font-semibold">
                         OEM Documentation
                       </span>
                     </div>
-                    <h2 className="text-xl font-bold text-white">10. Parts Manual Requests Desk</h2>
+                    <h2 className="text-xl font-bold text-white">Parts Manual Requests Desk</h2>
                     <p className="text-xs text-neutral-400">
                       Request hard-to-find OEM service manuals, wiring diagrams, and parts catalogs; RIGR engineers source and provide them.
                     </p>
@@ -1089,13 +1158,13 @@ export default function AdminPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
-                        Feature 11
+                        Workshop Network
                       </span>
                       <span className="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold">
                         Authorized Network
                       </span>
                     </div>
-                    <h2 className="text-xl font-bold text-white">11. Verified Service Centres &amp; Heavy Workshops</h2>
+                    <h2 className="text-xl font-bold text-white">Verified Service Centres &amp; Heavy Workshops</h2>
                     <p className="text-xs text-neutral-400">
                       Locate and connect with heavy equipment workshops and authorized repair facilities across transport hubs.
                     </p>
@@ -1146,13 +1215,13 @@ export default function AdminPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
-                        Feature 12
+                        Direct Engineering Support
                       </span>
                       <span className="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold">
                         Master Mechanics Desk
                       </span>
                     </div>
-                    <h2 className="text-xl font-bold text-white">12. Expert Help &amp; Diagnostic Troubleshooting</h2>
+                    <h2 className="text-xl font-bold text-white">Expert Help &amp; Diagnostic Troubleshooting</h2>
                     <p className="text-xs text-neutral-400">
                       Direct diagnostic support from senior hydraulic and diesel engineers for on-site breakdowns and error codes.
                     </p>
@@ -1214,13 +1283,13 @@ export default function AdminPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
-                        Feature 13
+                        Logistics &amp; Transport
                       </span>
                       <span className="text-[9px] bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 px-2 py-0.5 rounded-full font-semibold">
                         Cost Optimization
                       </span>
                     </div>
-                    <h2 className="text-xl font-bold text-white">13. Shared Low-Bed Transport Trailer Booking</h2>
+                    <h2 className="text-xl font-bold text-white">Shared Low-Bed Transport Trailer Booking</h2>
                     <p className="text-xs text-neutral-400">
                       Book spare deck capacity on return-trip low-bed trailers to transport machinery at 40-50% reduced costs.
                     </p>
@@ -1270,13 +1339,13 @@ export default function AdminPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
-                        Feature 17
+                        Community &amp; Discussion
                       </span>
                       <span className="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold">
                         Peer Networking
                       </span>
                     </div>
-                    <h2 className="text-xl font-bold text-white">17. Owner Community &amp; Verified Operator Forum</h2>
+                    <h2 className="text-xl font-bold text-white">Owner Community &amp; Verified Operator Forum</h2>
                     <p className="text-xs text-neutral-400">
                       Collaborative space where machinery owners share local ground alerts, contractor advisories, and technical tips.
                     </p>
@@ -1346,13 +1415,13 @@ export default function AdminPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold text-[#c5a880] uppercase tracking-wider font-mono">
-                        Feature 22
+                        Training &amp; Rewards
                       </span>
                       <span className="text-[9px] bg-amber-500/10 text-amber-300 border border-amber-500/20 px-2 py-0.5 rounded-full font-semibold">
                         Interactive Knowledge
                       </span>
                     </div>
-                    <h2 className="text-xl font-bold text-white">22. Equipment Lessons &amp; Operator Incentive Modules</h2>
+                    <h2 className="text-xl font-bold text-white">Equipment Lessons &amp; Operator Incentive Modules</h2>
                     <p className="text-xs text-neutral-400">
                       Short 3-minute lessons on heavy machinery preventive maintenance, fuel savings, and daily checks with reward credits.
                     </p>
@@ -1780,6 +1849,107 @@ export default function AdminPage() {
                 <span>Broadcast RFQ to Suppliers</span>
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* MODAL: CONFIRM MACHINE STATUS CHANGE                                      */}
+      {/* ========================================================================= */}
+      {statusConfirmMachine && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
+          <div className="bg-[#121418] border border-white/20 rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 shadow-2xl relative animate-fade-slide">
+            <button
+              onClick={() => setStatusConfirmMachine(null)}
+              className="absolute top-5 right-5 text-neutral-400 hover:text-white"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            {/* Header Icon */}
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-[10px] uppercase font-bold text-[#c5a880] tracking-wider font-mono">
+                  Confirm Operating Status
+                </span>
+                <h3 className="text-base sm:text-lg font-bold text-white">
+                  Change Machine Availability?
+                </h3>
+              </div>
+            </div>
+
+            {/* Target Machine Detail Card */}
+            <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl overflow-hidden bg-neutral-900 shrink-0">
+                <img
+                  src={statusConfirmMachine.photos[0]}
+                  alt={statusConfirmMachine.makeModel}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="overflow-hidden">
+                <h4 className="text-xs sm:text-sm font-bold text-white truncate">
+                  {statusConfirmMachine.makeModel}
+                </h4>
+                <div className="text-[11px] text-neutral-400 truncate">
+                  {statusConfirmMachine.equipmentType} • {statusConfirmMachine.location}
+                </div>
+              </div>
+            </div>
+
+            {/* Status Change Indicator */}
+            <div className="text-xs text-neutral-300 space-y-2 bg-black/30 p-3.5 rounded-xl border border-white/5">
+              <div className="flex items-center justify-between">
+                <span className="text-neutral-400">Current Status:</span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                    statusConfirmMachine.isAvailable
+                      ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                      : "bg-amber-500/10 border-amber-500/30 text-amber-300"
+                  }`}
+                >
+                  {statusConfirmMachine.isAvailable ? "Available for Deployment" : "Booked / Rented"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-neutral-400">New Status:</span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                    !statusConfirmMachine.isAvailable
+                      ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300"
+                      : "bg-amber-500/20 border-amber-500/40 text-amber-300"
+                  }`}
+                >
+                  {!statusConfirmMachine.isAvailable ? "Available for Deployment" : "Booked / Rented"}
+                </span>
+              </div>
+            </div>
+
+            <p className="text-[11px] text-neutral-400 leading-relaxed">
+              Updating this machine will immediately synchronize availability across the public catalog and consultation workflows.
+            </p>
+
+            {/* Action Buttons */}
+            <div className="flex items-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setStatusConfirmMachine(null)}
+                className="flex-1 px-4 py-2.5 rounded-full border border-white/10 text-neutral-300 hover:text-white text-xs font-semibold hover:bg-white/5 transition-all"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmToggleStatus}
+                className="flex-1 bg-white text-black font-bold text-xs py-2.5 rounded-full hover:bg-neutral-200 transition-all shadow-lg flex items-center justify-center gap-1.5"
+              >
+                <Check className="w-4 h-4" />
+                <span>Yes, Confirm Change</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

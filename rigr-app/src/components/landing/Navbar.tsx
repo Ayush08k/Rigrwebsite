@@ -10,6 +10,38 @@ export function Navbar() {
   const [isClosing, setIsClosing] = useState(false);
   const [contactModalOpen, setContactModalOpen] = useState(false);
 
+  // Scroll Direction Detection State
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+
+  // Detect scroll direction: show on scroll UP, hide on scroll DOWN
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      // At top of page, always show
+      if (currentScrollY < 60) {
+        setIsVisible(true);
+        setLastScrollY(currentScrollY);
+        return;
+      }
+
+      // Scrolling Down
+      if (currentScrollY > lastScrollY && currentScrollY - lastScrollY > 6) {
+        setIsVisible(false);
+      } 
+      // Scrolling Up
+      else if (currentScrollY < lastScrollY && lastScrollY - currentScrollY > 6) {
+        setIsVisible(true);
+      }
+
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [lastScrollY]);
+
   // Smooth close handler with animation delay
   const handleCloseMenu = () => {
     setIsClosing(true);
@@ -33,7 +65,11 @@ export function Navbar() {
 
   return (
     <>
-      <header className="w-full px-4 sm:px-8 pt-4 pb-2 z-40 relative">
+      <header
+        className={`w-full px-4 sm:px-8 py-3 z-40 fixed top-0 left-0 right-0 transition-all duration-300 backdrop-blur-xl bg-[#0c0d0f]/80 border-b border-white/[0.06] ${
+          isVisible ? "translate-y-0 opacity-100 shadow-xl" : "-translate-y-full opacity-0 pointer-events-none"
+        }`}
+      >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           
           {/* Brand Logo & Name */}

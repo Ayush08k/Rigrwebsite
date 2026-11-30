@@ -87,10 +87,16 @@ export default function HomePage() {
   const hasMoreMachines = visibleCount < filteredMachines.length;
 
   return (
-    <div className="min-h-screen bg-[#0c0d0f] text-[#f3f4f6] font-sans selection:bg-[#c5a880]/30 selection:text-white pb-12">
+    <div className="min-h-screen bg-[#0c0d0f] text-[#f3f4f6] font-sans selection:bg-[#c5a880]/30 selection:text-white pb-12 relative overflow-x-hidden">
+      {/* Top Ambient Edge Blur Gradient */}
+      <div className="fixed top-0 left-0 right-0 h-16 sm:h-20 bg-gradient-to-b from-[#0c0d0f]/90 via-[#0c0d0f]/50 to-transparent backdrop-blur-md pointer-events-none z-30" />
+
+      {/* Bottom Ambient Edge Blur Gradient */}
+      <div className="fixed bottom-0 left-0 right-0 h-16 sm:h-20 bg-gradient-to-t from-[#0c0d0f]/95 via-[#0c0d0f]/60 to-transparent backdrop-blur-md pointer-events-none z-30" />
+
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 pt-2">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 pt-16 sm:pt-20">
         
         {/* ========================================================= */}
         {/* 1. HERO SECTION (Desktop preserved, mobile center-aligned & animated) */}
@@ -131,25 +137,15 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Action Buttons & Contact CTA - Centered flow on mobile, split positions on Desktop */}
-            <div className="absolute bottom-20 sm:bottom-8 left-0 right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-20 flex flex-col sm:flex-row items-center justify-center gap-2.5 px-4 animate-fade-slide-delay-2">
-              <div className="flex items-center gap-2">
+            {/* Action Buttons & Contact CTA - Centered on both Mobile and Desktop */}
+            <div className="absolute bottom-20 sm:bottom-10 left-0 right-0 z-20 flex items-center justify-center px-4 animate-fade-slide-delay-2 pointer-events-none">
+              <div className="flex items-center gap-2 pointer-events-auto">
                 <button
                   type="button"
                   onClick={() => setContactModalOpen(true)}
-                  className="flex items-center justify-center bg-white text-[#0c0d0f] text-xs font-semibold px-6 sm:px-7 py-2.5 sm:py-3 rounded-full hover:bg-neutral-200 transition-all shadow-xl group animate-glow-pill cursor-pointer"
+                  className="flex items-center justify-center bg-white text-[#0c0d0f] text-xs sm:text-sm font-bold px-7 sm:px-9 py-2.5 sm:py-3.5 rounded-full hover:bg-neutral-200 transition-all shadow-2xl group animate-glow-pill cursor-pointer"
                 >
                   <span>Contact Now</span>
-                </button>
-
-                {/* Mobile Quick Contact Pill */}
-                <button
-                  type="button"
-                  onClick={() => setContactModalOpen(true)}
-                  className="sm:hidden flex items-center gap-1.5 glass-pill text-white text-xs px-3.5 py-1.5 rounded-full hover:bg-white/10 transition-all border border-white/15"
-                >
-                  <Phone className="w-3 h-3 text-[#c5a880]" />
-                  <span>Contact</span>
                 </button>
               </div>
             </div>
@@ -272,124 +268,125 @@ export default function HomePage() {
               </p>
             </div>
 
-            {/* Category Filter Pills & Sliding Arrow Controls */}
-            <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
-              <div className="flex flex-wrap gap-1.5">
-                {["All", "Excavator", "Backhoe Loader", "Hydraulic Crane", "Motor Grader"].map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setFilterType(cat)}
-                    className={`text-xs px-3.5 py-1.5 rounded-full border transition-all ${
-                      filterType === cat
-                        ? "bg-white text-[#0c0d0f] font-semibold border-white"
-                        : "border-white/10 text-neutral-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-
-              {/* Slider Prev / Next Controls */}
-              <div className="flex items-center gap-1.5 ml-auto sm:ml-2">
+            {/* Category Filter Pills */}
+            <div className="flex flex-wrap gap-1.5 self-start md:self-auto">
+              {["All", "Excavator", "Backhoe Loader", "Hydraulic Crane", "Motor Grader"].map((cat) => (
                 <button
-                  type="button"
-                  onClick={slideLeft}
-                  className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-all shadow-md active:scale-95"
-                  title="Slide left"
+                  key={cat}
+                  onClick={() => setFilterType(cat)}
+                  className={`text-xs px-3.5 py-1.5 rounded-full border transition-all ${
+                    filterType === cat
+                      ? "bg-white text-[#0c0d0f] font-semibold border-white"
+                      : "border-white/10 text-neutral-400 hover:text-white hover:bg-white/5"
+                  }`}
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  {cat}
                 </button>
-                <button
-                  type="button"
-                  onClick={slideRight}
-                  className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-all shadow-md active:scale-95"
-                  title="Slide right"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
+              ))}
             </div>
           </div>
 
-          {/* Machinery Cards in a Single Horizontal Sliding Line */}
-          <div
-            ref={sliderRef}
-            className="flex items-stretch gap-4 overflow-x-auto pb-3 pt-1 scroll-smooth no-scrollbar snap-x snap-mandatory"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-          >
-            {displayedMachines.map((machine) => {
-              const isAlreadySelected = selectedMachinesForConsult.some(m => m.id === machine.id);
+          {/* Machinery Carousel with Left & Right Side Slider Navigation Buttons */}
+          <div className="relative group/slider">
+            {/* Left Side Floating Slide Button */}
+            <button
+              type="button"
+              onClick={slideLeft}
+              className="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#121418]/90 hover:bg-white text-white hover:text-black border border-white/20 shadow-2xl flex items-center justify-center transition-all opacity-80 hover:opacity-100 hover:scale-110 active:scale-95"
+              aria-label="Slide previous machines"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
 
-              return (
-                <div
-                  key={machine.id}
-                  className="w-[280px] sm:w-[300px] shrink-0 snap-start glass-panel card-hover-lift rounded-3xl overflow-hidden border border-white/[0.08] hover:border-[#c5a880]/40 transition-all flex flex-col justify-between bg-[#14171d]"
-                >
-                  <div>
-                    {/* Machine Photo */}
-                    <div className="relative h-44 w-full overflow-hidden bg-neutral-900">
-                      <img
-                        src={machine.photos[0]}
-                        alt={machine.makeModel}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 brightness-95"
-                      />
-                      <div className="absolute top-2.5 left-2.5">
-                        <span className="text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md text-[#c5a880] border border-white/10">
-                          {machine.equipmentType}
-                        </span>
-                      </div>
-                      <div className="absolute top-2.5 right-2.5">
-                        <span className={`text-[9px] font-semibold px-2 py-0.5 rounded-full ${
-                          machine.isAvailable ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-neutral-800 text-neutral-400"
-                        }`}>
-                          {machine.isAvailable ? "Available" : "Rented"}
-                        </span>
-                      </div>
-                    </div>
+            {/* Right Side Floating Slide Button */}
+            <button
+              type="button"
+              onClick={slideRight}
+              className="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#121418]/90 hover:bg-white text-white hover:text-black border border-white/20 shadow-2xl flex items-center justify-center transition-all opacity-80 hover:opacity-100 hover:scale-110 active:scale-95"
+              aria-label="Slide next machines"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
 
-                    {/* Details */}
-                    <div className="p-4 space-y-2.5">
-                      <div className="flex items-start justify-between gap-1">
-                        <div>
-                          <h4 className="text-xs sm:text-sm font-bold text-white leading-snug truncate max-w-[190px]">
-                            {machine.makeModel}
-                          </h4>
-                          <span className="text-[10px] text-neutral-400 flex items-center gap-1 mt-0.5">
-                            <MapPin className="w-3 h-3 text-neutral-500" />
-                            {machine.location}
+            {/* Machinery Cards in a Single Horizontal Sliding Line */}
+            <div
+              ref={sliderRef}
+              className="flex items-stretch gap-4 overflow-x-auto px-1 sm:px-2 pb-3 pt-1 scroll-smooth no-scrollbar snap-x snap-mandatory"
+              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            >
+              {displayedMachines.map((machine) => {
+                const isAlreadySelected = selectedMachinesForConsult.some(m => m.id === machine.id);
+
+                return (
+                  <div
+                    key={machine.id}
+                    className="w-[280px] sm:w-[300px] shrink-0 snap-start glass-panel card-hover-lift rounded-3xl overflow-hidden border border-white/[0.08] hover:border-[#c5a880]/40 transition-all flex flex-col justify-between bg-[#14171d]"
+                  >
+                    <div>
+                      {/* Machine Photo */}
+                      <div className="relative h-44 w-full overflow-hidden bg-neutral-900">
+                        <img
+                          src={machine.photos[0]}
+                          alt={machine.makeModel}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 brightness-95"
+                        />
+                        <div className="absolute top-2.5 left-2.5">
+                          <span className="text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md text-[#c5a880] border border-white/10">
+                            {machine.equipmentType}
                           </span>
                         </div>
-                        <span className="text-[10px] bg-white/5 border border-white/5 px-1.5 py-0.5 rounded text-neutral-300 font-mono">
-                          {machine.year}
-                        </span>
+                        <div className="absolute top-2.5 right-2.5">
+                          <span className={`text-[9px] font-semibold px-2 py-0.5 rounded-full ${
+                            machine.isAvailable ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-neutral-800 text-neutral-400"
+                          }`}>
+                            {machine.isAvailable ? "Available" : "Rented"}
+                          </span>
+                        </div>
                       </div>
 
-                      <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/[0.04] flex items-center justify-between text-xs">
-                        <span className="text-[10px] text-neutral-500 uppercase">Monthly Base</span>
-                        <span className="font-bold text-white">{formatINR(machine.monthlyRate)}</span>
-                      </div>
+                      {/* Details */}
+                      <div className="p-4 space-y-2.5">
+                        <div className="flex items-start justify-between gap-1">
+                          <div>
+                            <h4 className="text-xs sm:text-sm font-bold text-white leading-snug truncate max-w-[190px]">
+                              {machine.makeModel}
+                            </h4>
+                            <span className="text-[10px] text-neutral-400 flex items-center gap-1 mt-0.5">
+                              <MapPin className="w-3 h-3 text-neutral-500" />
+                              {machine.location}
+                            </span>
+                          </div>
+                          <span className="text-[10px] bg-white/5 border border-white/5 px-1.5 py-0.5 rounded text-neutral-300 font-mono">
+                            {machine.year}
+                          </span>
+                        </div>
 
-                      <div className="text-[10px] text-neutral-400 truncate">
-                        <strong>Spec:</strong> {machine.capacity}
+                        <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/[0.04] flex items-center justify-between text-xs">
+                          <span className="text-[10px] text-neutral-500 uppercase">Monthly Base</span>
+                          <span className="font-bold text-white">{formatINR(machine.monthlyRate)}</span>
+                        </div>
+
+                        <div className="text-[10px] text-neutral-400 truncate">
+                          <strong>Spec:</strong> {machine.capacity}
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Request Consultant Action Button */}
-                  <div className="p-4 pt-0">
-                    <button
-                      type="button"
-                      onClick={() => handleRequestConsultantForMachine(machine)}
-                      className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-semibold bg-white text-[#0c0d0f] hover:bg-neutral-200 transition-all shadow-md group"
-                    >
-                      <Sparkles className="w-3.5 h-3.5 text-[#8d7554]" />
-                      <span>Request Consultant</span>
-                    </button>
+                    {/* Request Consultant Action Button */}
+                    <div className="p-4 pt-0">
+                      <button
+                        type="button"
+                        onClick={() => handleRequestConsultantForMachine(machine)}
+                        className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-semibold bg-white text-[#0c0d0f] hover:bg-neutral-200 transition-all shadow-md group"
+                      >
+                        <Sparkles className="w-3.5 h-3.5 text-[#8d7554]" />
+                        <span>Request Consultant</span>
+                      </button>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
           {/* Show More Button at the end (Only visible if not all machines are already displayed) */}

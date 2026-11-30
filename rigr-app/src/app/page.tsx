@@ -3,6 +3,9 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/landing/Navbar";
+import { ContactModal } from "@/components/landing/ContactModal";
+import { INITIAL_MACHINES, Machine } from "@/lib/mockStore";
+import { formatINR } from "@/lib/utils";
 import {
   ArrowRight,
   ChevronRight,
@@ -19,11 +22,48 @@ import {
   ArrowUpRight,
   Users,
   Layers,
-  Award
+  Award,
+  Truck,
+  CheckCircle2,
+  Sparkles,
+  SlidersHorizontal
 } from "lucide-react";
 
 export default function HomePage() {
   const [activeProjectTab, setActiveProjectTab] = useState("all");
+  const [contactModalOpen, setContactModalOpen] = useState(false);
+
+  // Machinery selection state for Consultation
+  const [machinesList, setMachinesList] = useState<Machine[]>(INITIAL_MACHINES);
+  const [selectedMachinesForConsult, setSelectedMachinesForConsult] = useState<Machine[]>([]);
+  const [filterType, setFilterType] = useState<string>("All");
+
+  // Handler: Request Consultant for a single machine
+  const handleRequestConsultantForMachine = (machine: Machine) => {
+    if (!selectedMachinesForConsult.some(m => m.id === machine.id)) {
+      setSelectedMachinesForConsult([...selectedMachinesForConsult, machine]);
+    }
+    setContactModalOpen(true);
+  };
+
+  // Handler: Remove machine from modal
+  const handleRemoveSelectedMachine = (machineId: string) => {
+    setSelectedMachinesForConsult(prev => prev.filter(m => m.id !== machineId));
+  };
+
+  // Handler: "Add More" clicked inside modal -> closes modal and scrolls smoothly to #machines
+  const handleAddMoreFromModal = () => {
+    setContactModalOpen(false);
+    const element = document.getElementById("machines");
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  // Filtered list
+  const filteredMachines = filterType === "All"
+    ? machinesList
+    : machinesList.filter(m => m.equipmentType === filterType);
 
   return (
     <div className="min-h-screen bg-[#0c0d0f] text-[#f3f4f6] font-sans selection:bg-[#c5a880]/30 selection:text-white pb-12">
@@ -84,13 +124,14 @@ export default function HomePage() {
                 </a>
 
                 {/* Mobile Quick Contact Pill */}
-                <a
-                  href="#contact"
+                <button
+                  type="button"
+                  onClick={() => setContactModalOpen(true)}
                   className="sm:hidden flex items-center gap-1.5 glass-pill text-white text-xs px-3.5 py-1.5 rounded-full hover:bg-white/10 transition-all border border-white/15"
                 >
                   <Phone className="w-3 h-3 text-[#c5a880]" />
                   <span>Contact</span>
-                </a>
+                </button>
               </div>
             </div>
 
@@ -196,128 +237,129 @@ export default function HomePage() {
         </section>
 
         {/* ========================================================= */}
-        {/* 3. OUR SERVICES SECTION (Responsive 2/3/6 column grid)   */}
+        {/* 3. MACHINES AND LISTINGS (Added by Owners/Vendors/Partners) */}
         {/* ========================================================= */}
-        <section id="services" className="rounded-[1.8rem] sm:rounded-[2.2rem] overflow-hidden border border-white/[0.08] bg-[#111316] p-5 sm:p-8 lg:p-10 shadow-2xl space-y-6">
-          <div>
-            <span className="text-[10px] uppercase tracking-[0.25em] text-[#c5a880] font-semibold block">
-              OUR SERVICES
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
-              Complete design solutions for every space.
-            </h2>
+        <section id="machines" className="rounded-[1.8rem] sm:rounded-[2.2rem] overflow-hidden border border-white/[0.08] bg-[#111316] p-5 sm:p-8 lg:p-10 shadow-2xl space-y-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span className="text-[10px] uppercase tracking-[0.25em] text-[#c5a880] font-semibold block">
+                PARTNER &amp; VENDOR FLEET
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
+                Machines and listings
+              </h2>
+              <p className="text-xs text-neutral-400 mt-1 max-w-xl">
+                Commercial heavy machinery and fleet units registered by verified owners and partners across India.
+              </p>
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="flex flex-wrap gap-1.5 self-start md:self-auto">
+              {["All", "Excavator", "Backhoe Loader", "Hydraulic Crane", "Motor Grader"].map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setFilterType(cat)}
+                  className={`text-xs px-3.5 py-1.5 rounded-full border transition-all ${
+                    filterType === cat
+                      ? "bg-white text-[#0c0d0f] font-semibold border-white"
+                      : "border-white/10 text-neutral-400 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
-            
-            {/* Service 1: Architectural Design */}
-            <div className="glass-panel card-hover-lift p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
-              <div>
-                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-110 transition-transform duration-300">
-                  <Compass className="w-4 h-4" />
-                </div>
-                <h3 className="text-xs font-bold text-white mb-1.5 leading-snug">Architectural Design</h3>
-                <p className="text-[10px] text-neutral-400 leading-relaxed">
-                  Innovative architectural built-forms that reflect prestige and comfort.
-                </p>
-              </div>
-              <div className="pt-3">
-                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:bg-white/10 transition-colors">
-                  <ArrowUpRight className="w-3 h-3" />
-                </span>
-              </div>
-            </div>
+          {/* Machinery Cards Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {filteredMachines.map((machine) => {
+              const isAlreadySelected = selectedMachinesForConsult.some(m => m.id === machine.id);
 
-            {/* Service 2: Interior Design */}
-            <div className="glass-panel card-hover-lift p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
-              <div>
-                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-110 transition-transform duration-300">
-                  <Home className="w-4 h-4" />
-                </div>
-                <h3 className="text-xs font-bold text-white mb-1.5 leading-snug">Interior Design</h3>
-                <p className="text-[10px] text-neutral-400 leading-relaxed">
-                  Bespoke interiors tailored for comfortable and stylish modern living.
-                </p>
-              </div>
-              <div className="pt-3">
-                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:bg-white/10 transition-colors">
-                  <ArrowUpRight className="w-3 h-3" />
-                </span>
-              </div>
-            </div>
+              return (
+                <div
+                  key={machine.id}
+                  className="glass-panel card-hover-lift rounded-3xl overflow-hidden border border-white/[0.08] hover:border-[#c5a880]/40 transition-all flex flex-col justify-between bg-[#14171d]"
+                >
+                  <div>
+                    {/* Machine Photo */}
+                    <div className="relative h-44 w-full overflow-hidden bg-neutral-900">
+                      <img
+                        src={machine.photos[0]}
+                        alt={machine.makeModel}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 brightness-95"
+                      />
+                      <div className="absolute top-2.5 left-2.5">
+                        <span className="text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-md text-[#c5a880] border border-white/10">
+                          {machine.equipmentType}
+                        </span>
+                      </div>
+                      <div className="absolute top-2.5 right-2.5">
+                        <span className={`text-[9px] font-semibold px-2 py-0.5 rounded-full ${
+                          machine.isAvailable ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-neutral-800 text-neutral-400"
+                        }`}>
+                          {machine.isAvailable ? "Available" : "Rented"}
+                        </span>
+                      </div>
+                    </div>
 
-            {/* Service 3: Residential Projects */}
-            <div className="glass-panel card-hover-lift p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
-              <div>
-                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-110 transition-transform duration-300">
-                  <Building className="w-4 h-4" />
-                </div>
-                <h3 className="text-xs font-bold text-white mb-1.5 leading-snug">Residential Projects</h3>
-                <p className="text-[10px] text-neutral-400 leading-relaxed">
-                  Custom luxury homes crafted around client lifestyle and personal taste.
-                </p>
-              </div>
-              <div className="pt-3">
-                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:bg-white/10 transition-colors">
-                  <ArrowUpRight className="w-3 h-3" />
-                </span>
-              </div>
-            </div>
+                    {/* Details */}
+                    <div className="p-4 space-y-2.5">
+                      <div className="flex items-start justify-between gap-1">
+                        <div>
+                          <h4 className="text-xs sm:text-sm font-bold text-white leading-snug">
+                            {machine.makeModel}
+                          </h4>
+                          <span className="text-[10px] text-neutral-400 flex items-center gap-1 mt-0.5">
+                            <MapPin className="w-3 h-3 text-neutral-500" />
+                            {machine.location}
+                          </span>
+                        </div>
+                        <span className="text-[10px] bg-white/5 border border-white/5 px-1.5 py-0.5 rounded text-neutral-300 font-mono">
+                          {machine.year}
+                        </span>
+                      </div>
 
-            {/* Service 4: Commercial Projects */}
-            <div className="glass-panel card-hover-lift p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
-              <div>
-                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-110 transition-transform duration-300">
-                  <Building className="w-4 h-4" />
-                </div>
-                <h3 className="text-xs font-bold text-white mb-1.5 leading-snug">Commercial Projects</h3>
-                <p className="text-[10px] text-neutral-400 leading-relaxed">
-                  High-end corporate offices, retail spaces, and boutique commercial hubs.
-                </p>
-              </div>
-              <div className="pt-3">
-                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:bg-white/10 transition-colors">
-                  <ArrowUpRight className="w-3 h-3" />
-                </span>
-              </div>
-            </div>
+                      <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/[0.04] flex items-center justify-between text-xs">
+                        <span className="text-[10px] text-neutral-500 uppercase">Monthly Base</span>
+                        <span className="font-bold text-white">{formatINR(machine.monthlyRate)}</span>
+                      </div>
 
-            {/* Service 5: Industrial Projects */}
-            <div className="glass-panel card-hover-lift p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
-              <div>
-                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-110 transition-transform duration-300">
-                  <Factory className="w-4 h-4" />
-                </div>
-                <h3 className="text-xs font-bold text-white mb-1.5 leading-snug">Industrial Projects</h3>
-                <p className="text-[10px] text-neutral-400 leading-relaxed">
-                  Efficient layout design for production facilities and logistics hubs.
-                </p>
-              </div>
-              <div className="pt-3">
-                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:bg-white/10 transition-colors">
-                  <ArrowUpRight className="w-3 h-3" />
-                </span>
-              </div>
-            </div>
+                      <div className="text-[10px] text-neutral-400">
+                        <strong>Spec:</strong> {machine.capacity}
+                      </div>
+                    </div>
+                  </div>
 
-            {/* Service 6: Planning & Consultation */}
-            <div className="glass-panel card-hover-lift p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
-              <div>
-                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-110 transition-transform duration-300">
-                  <PenTool className="w-4 h-4" />
+                  {/* Request Consultant Action Button */}
+                  <div className="p-4 pt-0">
+                    <button
+                      type="button"
+                      onClick={() => handleRequestConsultantForMachine(machine)}
+                      className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-semibold bg-white text-[#0c0d0f] hover:bg-neutral-200 transition-all shadow-md group"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-[#8d7554]" />
+                      <span>Request Consultant</span>
+                    </button>
+                  </div>
                 </div>
-                <h3 className="text-xs font-bold text-white mb-1.5 leading-snug">Planning &amp; Consultation</h3>
-                <p className="text-[10px] text-neutral-400 leading-relaxed">
-                  Master planning, site evaluation, and turnkey architectural guidance.
-                </p>
-              </div>
-              <div className="pt-3">
-                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:bg-white/10 transition-colors">
-                  <ArrowUpRight className="w-3 h-3" />
-                </span>
-              </div>
-            </div>
+              );
+            })}
+          </div>
 
+          {/* Bottom Prompt Bar */}
+          <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-neutral-400">
+            <div className="flex items-center gap-2">
+              <Truck className="w-4 h-4 text-[#c5a880]" />
+              <span>Are you an equipment owner? Add and list your commercial machinery through the Vendor/Admin portal.</span>
+            </div>
+            <Link
+              href="/auth"
+              className="text-[#c5a880] hover:underline font-semibold flex items-center gap-1 shrink-0"
+            >
+              <span>List Fleet in Portal</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </section>
 
@@ -548,15 +590,16 @@ export default function HomePage() {
                   className="w-full h-full object-cover brightness-75"
                 />
                 <div className="absolute inset-0 flex items-center justify-center p-4">
-                  <Link
-                    href="/onboarding"
+                  <button
+                    type="button"
+                    onClick={() => setContactModalOpen(true)}
                     className="flex items-center gap-2 bg-white text-[#0c0d0f] font-bold text-xs pl-5 pr-2 py-2 rounded-full hover:bg-neutral-200 transition-all shadow-xl group"
                   >
                     <span>Book Consultation</span>
                     <div className="w-6 h-6 rounded-full bg-[#0c0d0f] flex items-center justify-center text-white group-hover:rotate-45 transition-transform duration-300">
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </div>
-                  </Link>
+                  </button>
                 </div>
               </div>
             </div>
@@ -581,6 +624,15 @@ export default function HomePage() {
         </footer>
 
       </main>
+
+      {/* Interactive Contact Modal with Machinery Details & Remove / Add More */}
+      <ContactModal
+        isOpen={contactModalOpen}
+        onClose={() => setContactModalOpen(false)}
+        selectedMachines={selectedMachinesForConsult}
+        onRemoveMachine={handleRemoveSelectedMachine}
+        onAddMoreMachines={handleAddMoreFromModal}
+      />
     </div>
   );
 }

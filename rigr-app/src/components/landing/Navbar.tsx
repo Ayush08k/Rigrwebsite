@@ -3,10 +3,12 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ShieldCheck, Menu, X, ArrowRight } from "lucide-react";
+import { ContactModal } from "./ContactModal";
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
+  const [contactModalOpen, setContactModalOpen] = useState(false);
 
   // Smooth close handler with animation delay
   const handleCloseMenu = () => {
@@ -64,10 +66,10 @@ export function Navbar() {
               About Us
             </a>
             <a
-              href="#services"
+              href="#machines"
               className="px-3.5 py-1.5 rounded-full hover:text-white hover:bg-white/5 transition-all"
             >
-              Services
+              Machines and listings
             </a>
             <a
               href="#projects"
@@ -76,10 +78,10 @@ export function Navbar() {
               Projects
             </a>
             <Link
-              href="/dashboard/community"
-              className="px-3.5 py-1.5 rounded-full hover:text-white hover:bg-white/5 transition-all"
+              href="/auth"
+              className="px-3.5 py-1.5 rounded-full hover:text-white hover:bg-white/5 transition-all text-[#c5a880] font-semibold"
             >
-              Process
+              Vendor/Admin
             </Link>
             <a
               href="#testimonials"
@@ -87,12 +89,13 @@ export function Navbar() {
             >
               Testimonials
             </a>
-            <a
-              href="#contact"
+            <button
+              type="button"
+              onClick={() => setContactModalOpen(true)}
               className="px-3.5 py-1.5 rounded-full hover:text-white hover:bg-white/5 transition-all"
             >
               Contact
-            </a>
+            </button>
           </nav>
 
           {/* Right Action Consultation Pill */}
@@ -185,11 +188,11 @@ export function Navbar() {
                 <span>About Us</span>
               </a>
               <a
-                href="#services"
+                href="#machines"
                 onClick={handleCloseMenu}
                 className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-neutral-300 hover:text-white hover:bg-white/5 transition-all"
               >
-                <span>Services</span>
+                <span>Machines and listings</span>
               </a>
               <a
                 href="#projects"
@@ -199,11 +202,12 @@ export function Navbar() {
                 <span>Projects</span>
               </a>
               <Link
-                href="/dashboard/community"
+                href="/auth"
                 onClick={handleCloseMenu}
-                className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-neutral-300 hover:text-white hover:bg-white/5 transition-all"
+                className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#c5a880] font-semibold hover:text-white hover:bg-white/5 transition-all"
               >
-                <span>Process &amp; Community</span>
+                <span>Vendor/Admin Portal</span>
+                <ShieldCheck className="w-4 h-4 text-[#c5a880]" />
               </Link>
               <a
                 href="#testimonials"
@@ -212,13 +216,16 @@ export function Navbar() {
               >
                 <span>Testimonials</span>
               </a>
-              <a
-                href="#contact"
-                onClick={handleCloseMenu}
-                className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-neutral-300 hover:text-white hover:bg-white/5 transition-all"
+              <button
+                type="button"
+                onClick={() => {
+                  handleCloseMenu();
+                  setTimeout(() => setContactModalOpen(true), 280);
+                }}
+                className="w-full text-left flex items-center justify-between px-3.5 py-2.5 rounded-xl text-neutral-300 hover:text-white hover:bg-white/5 transition-all"
               >
-                <span>Contact</span>
-              </a>
+                <span>Contact Form</span>
+              </button>
             </nav>
 
             {/* Bottom Actions inside Drawer */}
@@ -243,6 +250,12 @@ export function Navbar() {
           </div>
         </div>
       )}
+
+      {/* Reusable Contact Modal */}
+      <ContactModal
+        isOpen={contactModalOpen}
+        onClose={() => setContactModalOpen(false)}
+      />
     </>
   );
 }

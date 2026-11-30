@@ -24,11 +24,12 @@ import {
   ExternalLink,
   Lock,
   ChevronRight,
-  Shield
+  Shield,
+  Sparkles
 } from "lucide-react";
 
 export default function AdminPage() {
-  const [activeQueue, setActiveQueue] = useState<"kyc" | "machines" | "tech" | "moderation">("kyc");
+  const [activeQueue, setActiveQueue] = useState<"kyc" | "machines" | "tech" | "moderation" | "features">("features");
   const [owners, setOwners] = useState<Owner[]>(INITIAL_OWNERS);
   const [machines, setMachines] = useState<Machine[]>(INITIAL_MACHINES);
 
@@ -147,8 +148,23 @@ export default function AdminPage() {
           </button>
         </div>
 
-        {/* 4 Discrete Queues Tabs */}
+        {/* Discrete Queues Tabs */}
         <div className="flex flex-wrap gap-2 border-b border-white/[0.08] pb-3">
+          <button
+            onClick={() => setActiveQueue("features")}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+              activeQueue === "features"
+                ? "bg-white text-[#0c0d0f]"
+                : "text-neutral-400 hover:text-white hover:bg-white/5"
+            }`}
+          >
+            <Sparkles className="w-4 h-4 text-[#c5a880]" />
+            <span>22 Features Roadmap</span>
+            <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-full font-mono">
+              V1 Scope
+            </span>
+          </button>
+
           <button
             onClick={() => setActiveQueue("kyc")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
@@ -204,6 +220,293 @@ export default function AdminPage() {
             <span>AI Moderation Audit Log</span>
           </button>
         </div>
+
+        {/* QUEUE 0: 22 FEATURES ROADMAP & V1 BUILD SCOPE */}
+        {activeQueue === "features" && (
+          <div className="space-y-6">
+            
+            {/* Header info */}
+            <div className="glass-panel p-6 rounded-3xl border border-white/[0.08] space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span className="text-[10px] uppercase font-bold text-[#c5a880] tracking-wider">
+                    Specification Document Extract (24 Nov 2026)
+                  </span>
+                  <h3 className="text-lg font-bold text-white">RIGR Owner App: Complete Feature List (22 Features)</h3>
+                </div>
+                <span className="text-xs bg-white/5 border border-white/10 px-3 py-1.5 rounded-full text-neutral-300 self-start sm:self-auto font-mono">
+                  From Claude Doc: RIGR Owner App Feature List
+                </span>
+              </div>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                All 22 features captured for the vendor-side app, grouped by area. These represent the original wishes. The build decisions that narrowed them for version one are derived from the companion document <em>"RIGR Web App: Requirements and Open Questions"</em>.
+              </p>
+
+              {/* V1 Scope Highlights */}
+              <div className="p-4 rounded-2xl bg-[#c5a880]/10 border border-[#c5a880]/20 text-xs text-neutral-200 space-y-1.5">
+                <span className="font-bold text-[#c5a880] block">What Version One Covers:</span>
+                <p className="text-[11px] leading-relaxed text-neutral-300">
+                  The first build implements four tabs plus extras: <strong>Equipment</strong> (listing, status, technician and operator requests), <strong>Community</strong> (moderated, aliased), <strong>Orders</strong>, and <strong>Parking</strong>, with KYC registration, an admin panel, a logged-out teaser and a Hindi screen set.
+                </p>
+                <p className="text-[10px] text-neutral-400 pt-1">
+                  Features not in version one include: 3 (maps), 4 to 6 (quotes and ROI), 7 to 11, 13 to 16, and 22.
+                </p>
+              </div>
+            </div>
+
+            {/* Categorized Features Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              
+              {/* Category 1: Machines and Listings */}
+              <div className="glass-panel p-5 rounded-3xl border border-white/[0.08] space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-white/[0.06]">
+                  <h4 className="text-xs font-bold text-white uppercase tracking-wider text-[#c5a880]">
+                    Machines and listings
+                  </h4>
+                  <span className="text-[10px] text-neutral-400">Features 1 - 3</span>
+                </div>
+                
+                <div className="space-y-2 text-xs">
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">1. List machines</span>
+                      <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium">In Version 1</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Owners can add and list their machines on the app.</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">2. Machine status</span>
+                      <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium">In Version 1</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Owners can see the current status of each of their machines.</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">3. Google Maps integration</span>
+                      <span className="text-[9px] bg-neutral-800 text-neutral-400 border border-white/10 px-2 py-0.5 rounded-full">Phase 2</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Show machines, sites and service centres on a map.</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Category 2: Quotes and orders */}
+              <div className="glass-panel p-5 rounded-3xl border border-white/[0.08] space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-white/[0.06]">
+                  <h4 className="text-xs font-bold text-white uppercase tracking-wider text-[#c5a880]">
+                    Quotes and orders
+                  </h4>
+                  <span className="text-[10px] text-neutral-400">Features 4 - 6</span>
+                </div>
+                
+                <div className="space-y-2 text-xs">
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">4. Submit quotes</span>
+                      <span className="text-[9px] bg-neutral-800 text-neutral-400 border border-white/10 px-2 py-0.5 rounded-full">Phase 2</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Owners can submit quotes against requirements.</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">5. Quote history</span>
+                      <span className="text-[9px] bg-neutral-800 text-neutral-400 border border-white/10 px-2 py-0.5 rounded-full">Phase 2</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Owners can see the status of their previous quotes.</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">6. Order ROI</span>
+                      <span className="text-[9px] bg-neutral-800 text-neutral-400 border border-white/10 px-2 py-0.5 rounded-full">Phase 2</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Owners can see the return on investment from their last order.</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Category 3: Maintenance, parts and service */}
+              <div className="glass-panel p-5 rounded-3xl border border-white/[0.08] space-y-3 md:col-span-2">
+                <div className="flex items-center justify-between pb-2 border-b border-white/[0.06]">
+                  <h4 className="text-xs font-bold text-white uppercase tracking-wider text-[#c5a880]">
+                    Maintenance, parts and service
+                  </h4>
+                  <span className="text-[10px] text-neutral-400">Features 7 - 13</span>
+                </div>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">7. Maintenance data</span>
+                      <span className="text-[9px] bg-neutral-800 text-neutral-400 border border-white/10 px-2 py-0.5 rounded-full">Phase 2</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Owners can view maintenance records and data for their machines.</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">8. Spare parts RFQ</span>
+                      <span className="text-[9px] bg-neutral-800 text-neutral-400 border border-white/10 px-2 py-0.5 rounded-full">Phase 2</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Owners can send out requests for quotation (RFQs) for spare parts.</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">9. Unused spares</span>
+                      <span className="text-[9px] bg-neutral-800 text-neutral-400 border border-white/10 px-2 py-0.5 rounded-full">Phase 2</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Owners can list their unused spare parts inventory so other owners can buy it.</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">10. Parts manual requests</span>
+                      <span className="text-[9px] bg-neutral-800 text-neutral-400 border border-white/10 px-2 py-0.5 rounded-full">Phase 2</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Owners can request a parts manual for their machine, and the RIGR team will find and provide it.</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">11. Service centres</span>
+                      <span className="text-[9px] bg-neutral-800 text-neutral-400 border border-white/10 px-2 py-0.5 rounded-full">Phase 2</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Owners can find and connect with nearby service centres.</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">12. Expert help</span>
+                      <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium">In Version 1</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Owners can get help from an experienced technician (Daily Ask an Expert thread &amp; Free Tech requests).</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1 sm:col-span-2 lg:col-span-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">13. Shared transport</span>
+                      <span className="text-[9px] bg-neutral-800 text-neutral-400 border border-white/10 px-2 py-0.5 rounded-full">Phase 2</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Owners can find and book space on semi-empty transport trailers to move their machines at a lower cost.</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Category 4: Reminders and alerts */}
+              <div className="glass-panel p-5 rounded-3xl border border-white/[0.08] space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-white/[0.06]">
+                  <h4 className="text-xs font-bold text-white uppercase tracking-wider text-[#c5a880]">
+                    Reminders and alerts
+                  </h4>
+                  <span className="text-[10px] text-neutral-400">Features 14 - 16</span>
+                </div>
+                
+                <div className="space-y-2 text-xs">
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">14. Maintenance reminders</span>
+                      <span className="text-[9px] bg-neutral-800 text-neutral-400 border border-white/10 px-2 py-0.5 rounded-full">Phase 2</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Owners get reminders when their machines are due for service.</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">15. Paperwork &amp; insurance reminders</span>
+                      <span className="text-[9px] bg-neutral-800 text-neutral-400 border border-white/10 px-2 py-0.5 rounded-full">Phase 2</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Owners get reminders before machine documents and insurance policies are due for renewal.</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">16. Local operating alerts</span>
+                      <span className="text-[9px] bg-neutral-800 text-neutral-400 border border-white/10 px-2 py-0.5 rounded-full">Phase 2</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Owners get alerts about local conditions or restrictions that affect where and when machines can operate.</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Category 5: Community and trust */}
+              <div className="glass-panel p-5 rounded-3xl border border-white/[0.08] space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-white/[0.06]">
+                  <h4 className="text-xs font-bold text-white uppercase tracking-wider text-[#c5a880]">
+                    Community and trust
+                  </h4>
+                  <span className="text-[10px] text-neutral-400">Features 17 - 21</span>
+                </div>
+                
+                <div className="space-y-2 text-xs">
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">17. Community</span>
+                      <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium">In Version 1</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">A space where owners can interact with each other.</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">18. Profanity filter</span>
+                      <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium">In Version 1</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Automatically filter abusive language in community posts and chats.</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">19. No mobile number sharing</span>
+                      <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium">In Version 1</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Block users from sharing phone numbers in chats and posts, so deals stay on the platform.</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">20. Auto-assigned display names</span>
+                      <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium">In Version 1</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Give users automatically assigned names, possibly chosen from a drop-down list, instead of their real names.</p>
+                  </div>
+
+                  <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-white">21. Business verification</span>
+                      <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium">In Version 1</span>
+                    </div>
+                    <p className="text-[11px] text-neutral-400">Verify each owner's business before they can trade on the platform (PAN/GSTIN format &amp; document match).</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Category 6: Engagement */}
+              <div className="glass-panel p-5 rounded-3xl border border-white/[0.08] space-y-3 md:col-span-2">
+                <div className="flex items-center justify-between pb-2 border-b border-white/[0.06]">
+                  <h4 className="text-xs font-bold text-white uppercase tracking-wider text-[#c5a880]">
+                    Engagement
+                  </h4>
+                  <span className="text-[10px] text-neutral-400">Feature 22</span>
+                </div>
+                
+                <div className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04] space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-white">22. Equipment lessons</span>
+                    <span className="text-[9px] bg-neutral-800 text-neutral-400 border border-white/10 px-2 py-0.5 rounded-full">Phase 2</span>
+                  </div>
+                  <p className="text-[11px] text-neutral-400">Short lessons on equipment, with prizes to encourage owners to take part.</p>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        )}
 
         {/* QUEUE 1: KYC APPROVALS */}
         {activeQueue === "kyc" && (

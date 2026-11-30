@@ -32,73 +32,83 @@ export default function HomePage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 pt-2">
         
         {/* ========================================================= */}
-        {/* 1. HERO SECTION (Desktop design preserved, tuned for mobile/tablet) */}
+        {/* 1. HERO SECTION (Desktop preserved, mobile center-aligned & animated) */}
         {/* ========================================================= */}
         <section className="relative rounded-[1.8rem] sm:rounded-[2.2rem] overflow-hidden border border-white/[0.08] bg-[#14161a] shadow-2xl">
           {/* Background Hero Image */}
-          <div className="relative h-[620px] sm:h-[600px] md:h-[540px] lg:h-[580px] w-full">
+          <div className="relative h-[560px] sm:h-[520px] md:h-[540px] lg:h-[580px] w-full">
             <img
               src="/hero_section_image.png"
-              alt="AAKRITI Architecture & Interiors Luxury Villa"
-              className="w-full h-full object-cover object-center brightness-[0.78] contrast-[1.05]"
+              alt="RIGR Architecture & Interiors Luxury Villa"
+              className="w-full h-full object-cover object-center brightness-[0.72] contrast-[1.05]"
             />
             {/* Subtle Gradient Overlays */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0c0d0f] via-black/35 to-black/30 md:to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-black/60 md:to-black/50" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0c0d0f] via-black/45 to-black/30 md:to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-transparent to-black/75 md:to-black/50" />
 
             {/* Giant Architectural Watermark: R I G R */}
-            <div className="absolute top-8 sm:top-10 md:top-14 left-0 right-0 text-center pointer-events-none select-none z-10 px-4">
+            <div className="absolute top-5 sm:top-8 md:top-14 left-0 right-0 text-center pointer-events-none select-none z-10 px-4 animate-fade-slide">
               <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[7.5rem] font-black tracking-[0.2em] sm:tracking-[0.25em] text-white/90 uppercase font-display leading-none drop-shadow-md">
                 R I G R
               </h1>
-              <p className="text-[9px] sm:text-[10px] md:text-xs tracking-[0.3em] sm:tracking-[0.38em] uppercase text-[#d4af37] font-semibold mt-1.5 sm:mt-2">
+              <p className="text-[9px] sm:text-[10px] md:text-xs tracking-[0.3em] sm:tracking-[0.38em] uppercase text-[#d4af37] font-semibold mt-1 sm:mt-2">
                 I N T E R I O R S &nbsp;&amp;&nbsp; A R C H I T E C T U R E
               </p>
             </div>
 
-            {/* Left Narrative Box */}
-            <div className="absolute top-28 sm:top-auto sm:bottom-8 left-5 sm:left-8 md:left-12 max-w-xs sm:max-w-sm z-20 space-y-1.5 sm:space-y-2">
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold text-white tracking-tight leading-snug">
+            {/* Narrative Box - Centered on mobile with smooth animated slide-up, Left-aligned on Desktop/Tablet */}
+            <div className="absolute top-24 sm:top-auto sm:bottom-8 left-4 right-4 sm:right-auto sm:left-8 md:left-12 max-w-sm mx-auto sm:mx-0 text-center sm:text-left z-20 space-y-1.5 sm:space-y-2 animate-fade-slide-delay-1">
+              <h2 className="text-2xl sm:text-2xl md:text-3xl font-semibold text-white tracking-tight leading-snug">
                 Designing spaces.<br />
                 Elevating lives.
               </h2>
-              <p className="text-[11px] sm:text-xs text-neutral-300 font-light leading-relaxed">
-                Architecture that inspires.<br />
-                Interiors that reflect you.
+              <p className="text-xs sm:text-xs text-neutral-300 font-light leading-relaxed">
+                Architecture that inspires. Interiors that reflect you.
               </p>
-              <div className="pt-1 sm:pt-2 text-[9px] sm:text-[10px] text-neutral-400 font-mono tracking-widest uppercase">
+              <div className="pt-1 text-[9px] sm:text-[10px] text-neutral-400 font-mono tracking-widest uppercase">
                 SINCE 2000
               </div>
             </div>
 
-            {/* Center Bottom Action Pill: View Projects */}
-            <div className="absolute bottom-6 sm:bottom-8 left-5 sm:left-1/2 sm:-translate-x-1/2 z-20">
-              <a
-                href="#projects"
-                className="flex items-center gap-2 bg-white text-[#0c0d0f] text-xs font-semibold pl-4 sm:pl-5 pr-1.5 sm:pr-2 py-1.5 sm:py-2 rounded-full hover:bg-neutral-200 transition-all shadow-xl group"
-              >
-                <span>View Projects</span>
-                <div className="w-5 sm:w-6 h-5 sm:h-6 rounded-full bg-[#0c0d0f] flex items-center justify-center text-white group-hover:rotate-45 transition-transform duration-300">
-                  <ArrowUpRight className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
-                </div>
-              </a>
+            {/* Action Buttons & Contact CTA - Centered flow on mobile, split positions on Desktop */}
+            <div className="absolute bottom-20 sm:bottom-8 left-0 right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 z-20 flex flex-col sm:flex-row items-center justify-center gap-2.5 px-4 animate-fade-slide-delay-2">
+              <div className="flex items-center gap-2">
+                <a
+                  href="#projects"
+                  className="flex items-center gap-2 bg-white text-[#0c0d0f] text-xs font-semibold pl-4 sm:pl-5 pr-1.5 sm:pr-2 py-1.5 sm:py-2 rounded-full hover:bg-neutral-200 transition-all shadow-xl group animate-glow-pill"
+                >
+                  <span>View Projects</span>
+                  <div className="w-5 sm:w-6 h-5 sm:h-6 rounded-full bg-[#0c0d0f] flex items-center justify-center text-white group-hover:rotate-45 transition-transform duration-300">
+                    <ArrowUpRight className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
+                  </div>
+                </a>
+
+                {/* Mobile Quick Contact Pill */}
+                <a
+                  href="#contact"
+                  className="sm:hidden flex items-center gap-1.5 glass-pill text-white text-xs px-3.5 py-1.5 rounded-full hover:bg-white/10 transition-all border border-white/15"
+                >
+                  <Phone className="w-3 h-3 text-[#c5a880]" />
+                  <span>Contact</span>
+                </a>
+              </div>
             </div>
 
-            {/* Right Metric Boxes (Bottom right on desktop/tablet, stacked gracefully on mobile) */}
-            <div className="absolute bottom-6 sm:bottom-8 right-4 sm:right-8 md:right-10 flex flex-col gap-1.5 sm:gap-2 z-20 text-right">
-              <div className="glass-panel-subtle px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl border border-white/10 text-right">
-                <div className="text-base sm:text-lg md:text-xl font-bold text-white leading-none">25+</div>
-                <div className="text-[8px] text-neutral-400 uppercase tracking-wider mt-0.5">Years of Design Experience</div>
+            {/* 3 Metric Cards - Horizontal Glass Strip on Mobile, Stacked on Desktop */}
+            <div className="absolute bottom-4 sm:bottom-8 left-4 right-4 sm:left-auto sm:right-8 md:right-10 flex sm:flex-col justify-center sm:justify-end gap-1.5 sm:gap-2 z-20 text-center sm:text-right animate-fade-slide-delay-3">
+              <div className="glass-panel-subtle flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl border border-white/10">
+                <div className="text-sm sm:text-lg md:text-xl font-bold text-white leading-none">25+</div>
+                <div className="text-[7.5px] sm:text-[8px] text-neutral-400 uppercase tracking-wider mt-0.5">Years Exp</div>
               </div>
 
-              <div className="glass-panel-subtle px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl border border-white/10 text-right">
-                <div className="text-base sm:text-lg md:text-xl font-bold text-white leading-none">250+</div>
-                <div className="text-[8px] text-neutral-400 uppercase tracking-wider mt-0.5">Projects Completed</div>
+              <div className="glass-panel-subtle flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl border border-white/10">
+                <div className="text-sm sm:text-lg md:text-xl font-bold text-white leading-none">250+</div>
+                <div className="text-[7.5px] sm:text-[8px] text-neutral-400 uppercase tracking-wider mt-0.5">Projects</div>
               </div>
 
-              <div className="glass-panel-subtle px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl border border-white/10 text-right">
-                <div className="text-[11px] sm:text-xs font-bold text-white leading-none">Ambala, Haryana</div>
-                <div className="text-[8px] text-neutral-400 uppercase tracking-wider mt-0.5">Proudly rooted in and serving India</div>
+              <div className="glass-panel-subtle flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl border border-white/10">
+                <div className="text-xs sm:text-xs font-bold text-white leading-none">Ambala</div>
+                <div className="text-[7.5px] sm:text-[8px] text-neutral-400 uppercase tracking-wider mt-0.5">Haryana</div>
               </div>
             </div>
 
@@ -106,7 +116,7 @@ export default function HomePage() {
         </section>
 
         {/* ========================================================= */}
-        {/* 2. ABOUT AAKRITI SECTION (Desktop unchanged, stacks on mobile) */}
+        {/* 2. ABOUT RIGR SECTION (Desktop unchanged, stacks on mobile) */}
         {/* ========================================================= */}
         <section id="about" className="rounded-[1.8rem] sm:rounded-[2.2rem] overflow-hidden border border-white/[0.08] bg-[#111316] p-5 sm:p-8 lg:p-10 shadow-2xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -114,14 +124,14 @@ export default function HomePage() {
             {/* Left Content */}
             <div className="lg:col-span-5 space-y-4">
               <span className="text-[10px] uppercase tracking-[0.25em] text-[#c5a880] font-semibold block">
-                ABOUT AAKRITI
+                ABOUT RIGR
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-snug">
                 Inspired by purpose.<br />
                 Driven by detail.
               </h2>
               <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed font-light">
-                AAKRITI ARCHITECTS is a premier architecture and interior design studio based in Ambala, creating timeless spaces since 2000. We believe in thoughtful design that blends functionality, aesthetics, and craftsmanship—tailored to the way you live, work, and dream.
+                RIGR ARCHITECTS is a premier architecture and interior design studio based in Ambala, creating timeless spaces since 2000. We believe in thoughtful design that blends functionality, aesthetics, and craftsmanship—tailored to the way you live, work, and dream.
               </p>
 
               {/* 3 Pillars Row */}
@@ -201,9 +211,9 @@ export default function HomePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
             
             {/* Service 1: Architectural Design */}
-            <div className="glass-panel p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
+            <div className="glass-panel card-hover-lift p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
               <div>
-                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-110 transition-transform duration-300">
                   <Compass className="w-4 h-4" />
                 </div>
                 <h3 className="text-xs font-bold text-white mb-1.5 leading-snug">Architectural Design</h3>
@@ -212,16 +222,16 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="pt-3">
-                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white">
+                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:bg-white/10 transition-colors">
                   <ArrowUpRight className="w-3 h-3" />
                 </span>
               </div>
             </div>
 
             {/* Service 2: Interior Design */}
-            <div className="glass-panel p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
+            <div className="glass-panel card-hover-lift p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
               <div>
-                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-110 transition-transform duration-300">
                   <Home className="w-4 h-4" />
                 </div>
                 <h3 className="text-xs font-bold text-white mb-1.5 leading-snug">Interior Design</h3>
@@ -230,16 +240,16 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="pt-3">
-                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white">
+                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:bg-white/10 transition-colors">
                   <ArrowUpRight className="w-3 h-3" />
                 </span>
               </div>
             </div>
 
             {/* Service 3: Residential Projects */}
-            <div className="glass-panel p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
+            <div className="glass-panel card-hover-lift p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
               <div>
-                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-110 transition-transform duration-300">
                   <Building className="w-4 h-4" />
                 </div>
                 <h3 className="text-xs font-bold text-white mb-1.5 leading-snug">Residential Projects</h3>
@@ -248,16 +258,16 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="pt-3">
-                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white">
+                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:bg-white/10 transition-colors">
                   <ArrowUpRight className="w-3 h-3" />
                 </span>
               </div>
             </div>
 
             {/* Service 4: Commercial Projects */}
-            <div className="glass-panel p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
+            <div className="glass-panel card-hover-lift p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
               <div>
-                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-110 transition-transform duration-300">
                   <Building className="w-4 h-4" />
                 </div>
                 <h3 className="text-xs font-bold text-white mb-1.5 leading-snug">Commercial Projects</h3>
@@ -266,16 +276,16 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="pt-3">
-                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white">
+                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:bg-white/10 transition-colors">
                   <ArrowUpRight className="w-3 h-3" />
                 </span>
               </div>
             </div>
 
             {/* Service 5: Industrial Projects */}
-            <div className="glass-panel p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
+            <div className="glass-panel card-hover-lift p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
               <div>
-                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-110 transition-transform duration-300">
                   <Factory className="w-4 h-4" />
                 </div>
                 <h3 className="text-xs font-bold text-white mb-1.5 leading-snug">Industrial Projects</h3>
@@ -284,16 +294,16 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="pt-3">
-                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white">
+                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:bg-white/10 transition-colors">
                   <ArrowUpRight className="w-3 h-3" />
                 </span>
               </div>
             </div>
 
             {/* Service 6: Planning & Consultation */}
-            <div className="glass-panel p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
+            <div className="glass-panel card-hover-lift p-4 rounded-2xl border border-white/[0.08] flex flex-col justify-between hover:border-[#c5a880]/40 transition-all group">
               <div>
-                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-105 transition-transform">
+                <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-[#c5a880] mb-3 group-hover:scale-110 transition-transform duration-300">
                   <PenTool className="w-4 h-4" />
                 </div>
                 <h3 className="text-xs font-bold text-white mb-1.5 leading-snug">Planning &amp; Consultation</h3>
@@ -302,7 +312,7 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="pt-3">
-                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white">
+                <span className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:bg-white/10 transition-colors">
                   <ArrowUpRight className="w-3 h-3" />
                 </span>
               </div>
@@ -435,7 +445,7 @@ export default function HomePage() {
               <div className="rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 relative h-56 sm:h-64 lg:h-76 shadow-xl">
                 <img
                   src="/featured_project.jpg"
-                  alt="Modern Luxury Residence by Aakriti Architects"
+                  alt="Modern Luxury Residence by RIGR Architects"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -466,7 +476,7 @@ export default function HomePage() {
                   <div className="flex items-start gap-2">
                     <span className="text-3xl text-[#c5a880] font-serif leading-none">“</span>
                     <p className="text-xs sm:text-sm text-neutral-200 font-light leading-relaxed">
-                      AAKRITI Architects transformed our vision into a stunning reality. Their attention to detail, creativity, and professionalism made the entire journey seamless and memorable.
+                      RIGR Architects transformed our vision into a stunning reality. Their attention to detail, creativity, and professionalism made the entire journey seamless and memorable.
                     </p>
                   </div>
 
@@ -520,7 +530,7 @@ export default function HomePage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Mail className="w-3.5 h-3.5 text-[#c5a880]" />
-                  <span>aakritiambala@gmail.com</span>
+                  <span>contact@rigr.in</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <MapPin className="w-3.5 h-3.5 text-[#c5a880]" />
@@ -559,8 +569,8 @@ export default function HomePage() {
         {/* ========================================================= */}
         <footer className="pt-6 pb-2 text-[11px] text-neutral-500 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/[0.06]">
           <div className="flex items-center gap-3">
-            <span className="font-display font-bold text-white tracking-[0.2em] text-xs">AAKRITI</span>
-            <span>© 2026 Aakriti Architects. All Rights Reserved.</span>
+            <span className="font-display font-bold text-white tracking-[0.2em] text-xs">R I G R</span>
+            <span>© 2026 RIGR Architects &amp; Interiors. All Rights Reserved.</span>
           </div>
 
           <div className="flex items-center gap-6">

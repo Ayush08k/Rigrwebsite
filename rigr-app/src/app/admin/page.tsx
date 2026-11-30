@@ -700,61 +700,69 @@ export default function AdminPage() {
         {activeTab === "features" && (
           <div className="space-y-10">
 
-            {/* Quick Feature Jump Navigation Bar with Visible Sliding Arrow Buttons */}
+            {/* Quick Feature Jump Navigation Bar with Visible Sliding Arrow Buttons (Desktop) & Touch Slide with Edge Blurs (Mobile/Tablet) */}
             <div className="relative flex items-center gap-1.5 sm:gap-2">
-              {/* Left Arrow Button */}
+              {/* Left Arrow Button (Desktop Only) */}
               <button
                 type="button"
                 onClick={scrollJumpBarLeft}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-white text-neutral-300 hover:text-black border border-white/15 flex items-center justify-center shrink-0 transition-all shadow-lg active:scale-95"
+                className="hidden lg:flex w-9 h-9 rounded-full bg-white/10 hover:bg-white text-neutral-300 hover:text-black border border-white/15 items-center justify-center shrink-0 transition-all shadow-lg active:scale-95"
                 title="Slide jump options left"
               >
-                <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <ChevronLeft className="w-4 h-4" />
               </button>
 
-              <div
-                ref={jumpBarRef}
-                className="glass-panel p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-white/[0.08] flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-[11px] sm:text-xs scroll-smooth flex-1 no-scrollbar"
-                style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-              >
-                {[
-                  { label: "All Sections", id: "all" },
-                  { label: "List Machines", id: "feat-1" },
-                  { label: "Machine Status", id: "feat-2" },
-                  { label: "Submit Quotes", id: "feat-4" },
-                  { label: "Quote History", id: "feat-5" },
-                  { label: "Maintenance Data", id: "feat-7" },
-                  { label: "Spare Parts RFQ", id: "feat-8" },
-                  { label: "Unused Spares", id: "feat-9" },
-                  { label: "Parts Manuals", id: "feat-10" },
-                  { label: "Service Centres", id: "feat-11" },
-                  { label: "Expert Help", id: "feat-12" },
-                  { label: "Shared Transport", id: "feat-13" },
-                  { label: "Community", id: "feat-17" },
-                  { label: "Equipment Lessons", id: "feat-22" },
-                ].map(item => (
-                  <button
-                    key={item.id}
-                    onClick={() => setSelectedFeatureTab(item.id)}
-                    className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full shrink-0 transition-all font-medium text-[11px] sm:text-xs ${
-                      selectedFeatureTab === item.id
-                        ? "bg-[#c5a880] text-black font-bold shadow-md"
-                        : "bg-white/5 hover:bg-white/10 text-neutral-300"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+              <div className="relative flex-1 min-w-0 overflow-hidden rounded-xl sm:rounded-2xl">
+                {/* Left Edge Ambient Blur/Fade for Mobile & Tablet touch sliding */}
+                <div className="absolute left-0 top-0 bottom-0 w-8 sm:w-12 bg-gradient-to-r from-[#0c0d0f] via-[#0c0d0f]/80 to-transparent pointer-events-none z-10 lg:hidden backdrop-blur-[2px]" />
+
+                {/* Right Edge Ambient Blur/Fade for Mobile & Tablet touch sliding */}
+                <div className="absolute right-0 top-0 bottom-0 w-8 sm:w-12 bg-gradient-to-l from-[#0c0d0f] via-[#0c0d0f]/80 to-transparent pointer-events-none z-10 lg:hidden backdrop-blur-[2px]" />
+
+                <div
+                  ref={jumpBarRef}
+                  className="glass-panel p-2.5 sm:p-3.5 px-4 sm:px-5 lg:px-3.5 rounded-xl sm:rounded-2xl border border-white/[0.08] flex items-center gap-1.5 sm:gap-2 overflow-x-auto text-[11px] sm:text-xs scroll-smooth no-scrollbar"
+                  style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+                >
+                  {[
+                    { label: "All Sections", id: "all" },
+                    { label: "List Machines", id: "feat-1" },
+                    { label: "Machine Status", id: "feat-2" },
+                    { label: "Submit Quotes", id: "feat-4" },
+                    { label: "Quote History", id: "feat-5" },
+                    { label: "Maintenance Data", id: "feat-7" },
+                    { label: "Spare Parts RFQ", id: "feat-8" },
+                    { label: "Unused Spares", id: "feat-9" },
+                    { label: "Parts Manuals", id: "feat-10" },
+                    { label: "Service Centres", id: "feat-11" },
+                    { label: "Expert Help", id: "feat-12" },
+                    { label: "Shared Transport", id: "feat-13" },
+                    { label: "Community", id: "feat-17" },
+                    { label: "Equipment Lessons", id: "feat-22" },
+                  ].map(item => (
+                    <button
+                      key={item.id}
+                      onClick={() => setSelectedFeatureTab(item.id)}
+                      className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full shrink-0 transition-all font-medium text-[11px] sm:text-xs whitespace-nowrap ${
+                        selectedFeatureTab === item.id
+                          ? "bg-[#c5a880] text-black font-bold shadow-md"
+                          : "bg-white/5 hover:bg-white/10 text-neutral-300"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {/* Right Arrow Button */}
+              {/* Right Arrow Button (Desktop Only) */}
               <button
                 type="button"
                 onClick={scrollJumpBarRight}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-white text-neutral-300 hover:text-black border border-white/15 flex items-center justify-center shrink-0 transition-all shadow-lg active:scale-95"
+                className="hidden lg:flex w-9 h-9 rounded-full bg-white/10 hover:bg-white text-neutral-300 hover:text-black border border-white/15 items-center justify-center shrink-0 transition-all shadow-lg active:scale-95"
                 title="Slide jump options right"
               >
-                <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <ChevronRight className="w-4 h-4" />
               </button>
             </div>
 
